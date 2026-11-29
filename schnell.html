@@ -175,6 +175,7 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px
   <header class="hd">
     <h1>Draft Coach · <span>Schnellmodus</span></h1><span class="badge">Test</span>
     <span class="sp"></span>
+    <button class="btn y" data-reset="1" type="button">Neuer Draft</button>
     <a href="index.html">Ausführliche Ansicht</a>
   </header>
 
@@ -352,7 +353,7 @@ document.addEventListener("click",e=>{
   if(d.clear!=null){S.picks[+d.clear]=null;render();return}
   if(t.id==="more"){MORE=!MORE;renderMain();return}
   if(d.res){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.res=h.res===d.res?null:d.res;store.set("hist",HIST);renderDone()} return}
-  if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;SEARCH="";MORE=false;MAPOPEN=true;render();scrollTo({top:0});return}
+  if(t.id==="reset"||d.reset){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;SEARCH="";MORE=false;MAPOPEN=true;render();scrollTo({top:0});return}
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){SEARCH=e.target.value; const pos=e.target.selectionStart; renderMain(); const q=$("q"); q.focus(); q.setSelectionRange(pos,pos); return}

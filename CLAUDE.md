@@ -12,7 +12,7 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   (`rdc-qstate`, `RDC_STATE_KEY`), gleicher Verlauf `rdc-hist` (Einträge mit `q:1`, im Export „Schnellmodus“). Layout nach Entwurf vom 22.11.
   Oben alle Maps als Raster (Spalte je Modus, 1 Klick; klappt nach der Wahl ein, „Map ändern“/„Neuer Draft“ öffnet), eigene Picks Top 5
   mit „Nehmen“ (+ Plätze 6–8), Vorschau Top 5. Bans: Suchfeld direkt in der Bann-Zeile (Enter bannt den ersten Treffer),
-  „offen lassen“-Brawler anklickbar (können trotzdem gebannt werden) (Nutzer 29.11.).
+  „offen lassen“-Brawler anklickbar (können trotzdem gebannt werden), „Neuer Draft“ immer oben rechts (`data-reset`) (Nutzer 29.11.).
   **Nutzer: beide Seiten müssen immer dieselben Daten und Regeln haben** → Regeln nur in `core.js`, Daten nur in `data/*.js`,
   keine eigene Bewertung in `schnell.html`/`index.html`; jedes Release bringt beide Seiten auf denselben Stand (gleiche `APP_VERSION`).
 - `icons/b/<normN>.webp` – Brawler-Porträts (128 px) aus dem Fandom-Wiki (`<Name> Portrait.png`), `scripts/update_portraits.py`
