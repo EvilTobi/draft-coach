@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291945"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291948"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -440,6 +440,7 @@ function mapFit(b,map,enemy){ // enemy: Bewertung als Gegner-Pick (Banns, Gegner
   if(b.cls==="A") t+=-o + .5*w + bu;
   if(b.cls==="R") t+=-o + 1.5*w;
   if(b.tags.includes("v")) t+=bu;
+  if(b.name==="8-Bit"&&map.mode==="heist") t=Math.max(t,0); // Nutzer 29.11.: 8-Bit in Heist auf allen Maps solide bis gut
   if(b.name==="Rico"&&map.walls>=2) t=Math.max(t,0); // Nutzer 29.11.: Rico prallt von Wänden ab, viele Wände sind kein Nachteil (Triple Dribble)
   s+=t;
   if(t>=1) why.push(["+", map.open===2?"offene Map":map.walls===2?"viele Wände":"Map-Aufbau passt"]);
