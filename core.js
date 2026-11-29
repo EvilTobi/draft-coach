@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291613"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291703"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -462,7 +462,7 @@ function mapFit(b,map,enemy){ // enemy: Bewertung als Gegner-Pick (Banns, Gegner
   // Nutzer: Brawler, die auf der Map kaum jemand spielt (Chuck auf Triple Dribble, R-T in Brawl Ball), nicht vorschlagen
   // Rang Legendary: Gegner picken dort, was in Legendary oft gespielt wird (höhere Pickrate zählt);
   // eigener Pick: halber Abzug, wenn der Brawler in Legendary oft gespielt wird UND dort gewinnt (z. B. Bo auf Gem Fort)
-  if(map.st&&!mb&&i<0){ const pr0=r?r.pr||0:0, pr=enemy&&l?Math.max(pr0,l[0]):pr0; if(pr<.035){ let pen=pr<.005?7:pr<.015?4.5:2.5;
+  if(map.st&&!mb&&i<0){ const pr0=r?r.pr||0:0, pr=enemy&&l?Math.max(pr0,l[0]):pr0; if(pr<.035){ let pen=pr<.005?11:pr<.0105?9:pr<.015?4.5:2.5; // Nutzer 29.11.: bis 1,0 % (angezeigt) nicht mehr in die Top 5
     const legOk=!enemy&&l&&l[0]>=.05&&l[1]>=.5&&l[2]>=300; if(legOk) pen/=2;
     s-=pen; why.push(["-",`kaum gespielt (${(pr*100).toFixed(1).replace(".",",")} %)`]);
     if(legOk) why.push(["+",`Legendary-Pick (${pct1(l[0])})`]) } }
@@ -484,9 +484,11 @@ function counter(b,e){ // Vorteil von b gegen Gegner e
   if(b.cls==="T"&&(ehas("at")||inL(ANTI_TANK,e)||inL(TANK_KILLERS,e)))s-=1.2;
   if(b.cls==="A"&&(ehas("k")||inL(ANTI_ASSASSIN,e)))s-=.8;
   s+=userC(b.name,e.name); s-=userC(e.name,b.name)*.875;
-  const v=VS[b.name+"|"+e.name]; if(v) s+=v[0]*10;
-  const w=VS[e.name+"|"+b.name]; if(w) s-=w[0]*10;
-  s+=modelPair(b.name,e.name)*10;
+  // Nutzer 29.11.: echte Matchup-Daten mit vielen Spielen (ab 500) zählen 1,5-fach, das Modell dann nur halb
+  const v=VS[b.name+"|"+e.name], w=VS[e.name+"|"+b.name], big=(v&&v[1]>=500)||(w&&w[1]>=500);
+  if(v) s+=v[0]*(v[1]>=500?15:10);
+  if(w) s-=w[0]*(w[1]>=500?15:10);
+  s+=modelPair(b.name,e.name)*(big?5:10);
   if((NO_COUNTER[e.name]||[]).includes(b.name)) s=Math.min(s,0); // vom Nutzer gestrichen
   if(ONWATER&&b.name==="Juju"&&e.name==="Edgar") s=Math.max(s,.3); // auf dem Wasser verliert Juju nicht gegen Edgar (Nutzer)
   if(ONWATER&&b.name==="Edgar"&&e.name==="Juju") s=Math.min(s,0);

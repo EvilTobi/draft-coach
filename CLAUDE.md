@@ -117,7 +117,7 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   auch eine Assassine hat, z. B. Melodie), `HEIST_HYPER` +1,5. Space-Maker-Werferschutz nur ab 3,5 % Map-Pickrate (`mapPr`).
   R-T zählt nur in Hot Zone (+ Knockout/Bounty) als Anti-Tank; Rico nie −1,5, auf Maps mit Wänden (walls ≥ 2) ohne Gegner-Wallbreak +1,2.
 - Nutzer 23.11.: Brawler, die auf der Map kaum gespielt werden, abwerten (in `mapFit`, gilt auch für Bans): Pickrate < 3,5 % −2,5,
-  < 1,5 % −4,5, < 0,5 % −7 (außer Top-Picks der Map und `MAP_BONUS`). Pickrate = Anteil der Spiele (Summe aller Brawler ≈ 6).
+  < 1,5 % −4,5, ≤ 1,0 % −9, < 0,5 % −11 (außer Top-Picks der Map und `MAP_BONUS`). Pickrate = Anteil der Spiele (Summe aller Brawler ≈ 6).
 - Rang-Schalter „Dein Rang: Legendary · Masters+“ (`RANK`, localStorage `rdc-rank`, Standard Legendary; Nutzer spielt meist Legendary,
   zu Season-Beginn Mythic). Daten: `STATS.leg` (DraftMeta `rank=legendary`, I–III nur zusammen abrufbar; `{drafts, all, maps:{map:{name:[pr,wr,n]}}}`),
   nicht in der Rang-Gewichtung. Nur bei Legendary (`legS`): Map-Winrate 50/50 Masters+/Legendary (ab 300 Legendary-Spielen; Masters+ < 300 Spiele → Legendary-Anteil steigt bis 100 %);
@@ -145,6 +145,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
 - Nutzer 29.11. abends: Bann-Vorschläge (`banPlan`) + (Map-Winrate − 50 %) × n/(n+300) × 100 (Legendary-Mischung wie `mapFit`, nur ab 5 % `enemyPr`),
   Grund „Map-Winrate x %“ ab 53 %. Offene Map (open = 2) + Gegner-Sniper: 8-Bit −6 („schwach vs Sniper“, Daten sagen +6 % vs Piper, Nutzer-Erfahrung geht vor),
   Lou −4 („weniger Range“).
+- Nutzer 29.11. abends (Konter-Prüfung): `counter()` Matchup-Daten ab 500 Spielen ×15 statt ×10, Atlas-Modell dann ×5 statt ×10
+  (Modell hatte z. B. Sprout auf Shooting Star überbewertet). „kaum gespielt“: ≤ 1,0 % (pr < 0,0105) −9, < 0,5 % −11 (vorher −4,5/−7).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken
