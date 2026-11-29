@@ -170,6 +170,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   auf nicht engen Maps ≤ −1 („füttert Vince“); `hardC` El Primo→Vince = 0 außer auf `TIGHTMAP`.
   `index.html`: nur Top 6 Vorschläge, Gründe höchstens 2 Reihen (`.s .rs` max-height).
   Kopf: „App teilen“/„Schnellmodus“ rechts über dem Hinweis-Kasten (`.hdr-r`).
+  Map-Auswahl (Nutzer 29.11.): 6 Spalten je Modus (`.mcol`, große Modus-Überschrift), Bilder 52 px wie vorher, keine Modus-Filter;
+  nach der Wahl eingeklappt (`MAPOPEN`, `#mapsel` mit „Map ändern“), „Neuer Draft“ öffnet wieder.
   Ab 1200 px Breite Top 6 als 2-Spalten-Raster (`#panel .sugg`), Draft-Spalten 3fr/8fr; Position im gelben Kasten mit „Dein Team: …“,
   eigene Team-Felder blau (`own`), Gegner rot (`opp`) – wie im Schnellmodus (Nutzer 29.11.: Optik beider Seiten gleich halten).
 - Nutzer 29.11. abends: 8-Bit in Heist nie „Map-Aufbau ungünstig“ (Map-Aufbau-Wert ≥ 0, „auf allen Heist-Maps solide bis gut“).

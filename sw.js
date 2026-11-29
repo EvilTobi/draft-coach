@@ -1,5 +1,5 @@
 // Offline-Cache. VERSION bei jedem Update erhöhen, damit alle Geräte die neue Fassung laden.
-const VERSION = "draft-coach-202611292021";
+const VERSION = "draft-coach-202611292044";
 const CORE = [
   "./",
   "index.html",
