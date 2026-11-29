@@ -447,7 +447,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291519"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291524"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -966,6 +966,8 @@ function score(name,map,mates,enemies,slot,team){
     else if(weakA&&fa.length&&threats(tm.concat([b]),map).A<.75){ const mr=map.st&&map.st[b.name], l=legS(map,b.name);
       const wr=l&&l[2]>=300?(mr&&mr.n>=100?(mr.wr+l[1])/2:l[1]):(mr&&mr.n>=100?mr.wr:null); // ohne Daten nur kleiner Bonus
       s+=(wr==null?.5:Math.max(.5,Math.min(4,3+(wr-.5)*40)))*rare; why.push(["+","Assassinen-Abwehr"]) } }
+  // Nutzer 29.11.: Vince ist kein harter Konter gegen Melodie (NO_COUNTER), laut Daten aber klar vorn (+8,6 %): kleiner Bonus, wird ingame getestet
+  if(b.name==="Vince"&&enB.some(e=>e.name==="Melodie")){ s+=1; why.push(["+","leicht vs Melodie"]) }
   // Nutzer 29.11.: Griff öffnet die Map gegen Gegner mit kurzer Reichweite (Nita, Tanks …)
   if(b.name==="Griff"){ const sr=enB.filter(e=>e.range===1); if(sr.length){ s+=1.5; why.push(["+","öffnet die Map"]) } }
   // Nita nur auf Maps mit vielen Büschen gut oder als Tank-Konter
@@ -1388,6 +1390,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
+ {v:"202611291524", d:"29.11.2026", t:"Vince gegen Melodie", items:["Vince bekommt einen kleinen Bonus, wenn die Gegner Melodie haben (Daten: +8,6 %). Als harter Konter zählt er weiterhin nicht."]},
  {v:"202611291519", d:"29.11.2026", t:"Assassinen-Abwehr nachgeschärft", items:["Amber zählt nicht mehr als Schutz vor Assassinen. Der Tipp zu Dancing Flames bleibt.","Vince zählt nicht als Konter gegen Melodie.","Pick 5, wenn euer Team anfällig für Assassinen ist: Brawler, die das Team absichern (z. B. Gene, Charlie), stehen höher, je nach Winrate auf der Map."]},
  {v:"202611291511", d:"29.11.2026", t:"Assassinen-Abwehr an Pick 5, neue Daten", items:["Pick 5, wenn euer Team schon anfällig für Assassinen ist: Brawler ohne Schutz dagegen stehen deutlich tiefer („keine Assassinen-Abwehr“), Konter gegen Assassinen deutlich höher. Fang zählt jetzt mit.","Amber zählt als Schutz vor Assassinen (Gadget Dancing Flames). Nach dem Draft gibt es dazu einen Hinweis.","Mr. P: keine Warnung „mehr Range“ mehr bei Vince.","Griff öffnet die Map gegen Gegner mit kurzer Reichweite. Nita nur auf Maps mit vielen Büschen oder gegen Tanks.","Gegen Gigi stehen Brawler mit vielen Projektilen tiefer (auch Amber, nicht Griff).","Out in the Open hat viele Büsche. Auf solchen Maps zählt ein Scout im Team (Squeak, Gene, Bo, Tara).","Neue Daten von Brawl Atlas (9,8 Mio. Spiele), Pro-Scrims, BrawlLab und BrawlPick. DraftMeta bleibt auf dem Stand vom 25.11. (Serverfehler)."]},
  {v:"202611291303", d:"29.11.2026", t:"Heist nach Winrate, Mr. P in Hot Zone", items:["Heist: Die Map-Winrate zählt stärker, Top-Picks nur noch halb. Brawler mit viel Schaden bekommen einen Bonus, wenn sie auf der Map mindestens 50 % gewinnen.","Mr. P in Hot Zone etwas tiefer (zu wenig Schaden).","Vision-Gear-Tipp jetzt auch in Brawl Ball auf Maps mit Büschen."]},
