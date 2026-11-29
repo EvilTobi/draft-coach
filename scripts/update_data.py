@@ -100,14 +100,17 @@ def dm_bans(rank, mp=None):
         rows[nm(b["name"])] = {"pr": b.get("pickRate"), "br": b.get("banRate"), "wr": b.get("winRate"), "n": b.get("games", 0)}
     return {"drafts": data.get("drafts", 0), "rows": rows}
 
+# DM_SKIP=1: DraftMeta nur für die Brawler-IDs abrufen (BrawlLab braucht sie), z. B. bei Serverfehlern;
+# brawlers/maps/leg danach aus dem alten Stand übernehmen (scratchpad merge oder von Hand)
+DM_SKIP = os.environ.get("DM_SKIP") == "1"
 log("DraftMeta: Gesamtwerte …")
 DM = {"all": {}, "maps": collections.defaultdict(dict)}
 for g, rank in DM_RANKS.items():
-    DM["all"][g] = dm_bans(rank)
-log("DraftMeta: Werte pro Map …")
+    DM["all"][g] = None if DM_SKIP and g != "m12" else dm_bans(rank)
+log("DraftMeta: Werte pro Map …" + (" übersprungen" if DM_SKIP else ""))
 for mp in RANKED_MAPS:
     for g, rank in DM_RANKS.items():
-        DM["maps"][mp][g] = dm_bans(rank, mp)
+        DM["maps"][mp][g] = None if DM_SKIP else dm_bans(rank, mp)
 sources["draftmeta"] = {"from": d_from, "to": d_to,
     "drafts": {g: (DM["all"][g] or {}).get("drafts", 0) for g in DM_RANKS}}
 # Legendary (I–III nur zusammen abrufbar): nicht in der Gewichtung, nur für den Rang-Schalter der App
@@ -116,9 +119,9 @@ log("DraftMeta: Legendary …")
 def leg_rows(d):
     return {n: [r4(r["pr"]), r4(r["wr"]), r["n"]] for n, r in (d or {"rows": {}})["rows"].items()
             if n in NAMES and r["pr"] is not None and r["wr"] is not None}
-_leg_all = dm_bans("legendary")
+_leg_all = None if DM_SKIP else dm_bans("legendary")
 LEG = {"drafts": (_leg_all or {}).get("drafts", 0), "all": leg_rows(_leg_all),
-       "maps": {mp: leg_rows(dm_bans("legendary", mp)) for mp in RANKED_MAPS}}
+       "maps": {mp: ({} if DM_SKIP else leg_rows(dm_bans("legendary", mp))) for mp in RANKED_MAPS}}
 sources["draftmeta"]["drafts"]["leg"] = LEG["drafts"]
 
 # Hinweis: DraftMeta bietet auch eine Draft-Opening-Analyse, die ist aber rang-unabhängig
