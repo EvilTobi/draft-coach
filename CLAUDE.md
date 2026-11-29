@@ -175,6 +175,10 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Ab 1200 px Breite Top 6 als 2-Spalten-Raster (`#panel .sugg`), Draft-Spalten 3fr/8fr; Position im gelben Kasten mit „Dein Team: …“,
   eigene Team-Felder blau (`own`), Gegner rot (`opp`) – wie im Schnellmodus (Nutzer 29.11.: Optik beider Seiten gleich halten).
 - Nutzer 29.11. abends: 8-Bit in Heist nie „Map-Aufbau ungünstig“ (Map-Aufbau-Wert ≥ 0, „auf allen Heist-Maps solide bis gut“).
+- Auswertung 29.11. spät: Pearl in `ANTI_ASSASSIN` (nicht gegen `PEARL_NOT` Melodie/Kenji; Daten +3,6 % vs Mortis/Edgar).
+  `BAN_BONUS` Flaring Phoenix Brock +4 („stärkster Pick hier“, 55 % bei 58 % Pickrate). Chuck als eigener Pick −1,5 („kein Favorit“).
+  Geprüft, nicht geändert: Dynamike als Last Pick gegen Berry/Doug (Daten: Lou kontert alle drei mit echten Daten, Vince 2/3;
+  Dynamike nur Berry +9,9 %, Doug nur Modell, Legendary-Map-Winrate 41 %). Chuck-Super-Setups für Hot Zone: Nutzer später.
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken

@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611292044"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611292103"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -380,7 +380,8 @@ const NO_COUNTER = {"Lola":["Pearl","Piper","Mr. P","Sprout","Ziggy","Barley","G
 // Wasser-Maps: Juju steht auf dem Wasser und gewinnt dann gegen Edgar (Nutzer); sonst kontert Edgar Juju hart
 const WATER_MAPS = ["Parallel Plays"]; let ONWATER=false, WALLMAP=false, TIGHTMAP=false; // TIGHTMAP: sehr enge Map (El Primo gegen Vince, Nutzer 29.11.) // WALLMAP: Willow wirft über Wände auf Lou (Nutzer)
 const userC = (e,b) => b==="Juju"&&e==="Edgar" ? (ONWATER?0:1.6) : b==="Lou"&&e==="Willow"&&WALLMAP ? .4 : (COUNTERED_BY[b]||[]).includes(e)?1.6:(SOFT_COUNTERS[b]||[]).includes(e)?.8:(SIT_COUNTERS[b]||[]).includes(e)?.4:0;
-const ANTI_ASSASSIN = ["Shelly","Jacky","Darryl","Tara","Buster","Bull","Frank","Gale","Lou","Otis","Emz","Kenji","Willow"]; // Willow: Super übernimmt den Assassinen (Nutzer); Amber nicht (Gadget hilft, ist aber kein Konter)
+const PEARL_NOT = ["Melodie","Kenji"]; // Daten: Pearl −3,1 % / −6,9 %
+const ANTI_ASSASSIN = ["Shelly","Jacky","Darryl","Tara","Buster","Bull","Frank","Gale","Lou","Otis","Emz","Kenji","Willow","Pearl"]; // Pearl (Nutzer 29.11., Daten: +3,6 % vs Mortis/Edgar, +4–8 % vs Crow/Cordelius/Lily; nicht vs Melodie/Kenji) // Willow: Super übernimmt den Assassinen (Nutzer); Amber nicht (Gadget hilft, ist aber kein Konter)
 // Brawler, die Tanks zuverlässig stoppen (hoher DPS, Slow/Freeze/Silence oder %-Schaden)
 const TANK_KILLERS = ["Griff","Pierce","Lou","Otis","Colette","Shelly","Bull","Spike","Colt","8-Bit","Bea","Maisie","R-T","Chester","Clancy","Vince","Ruby","Emz","Gale","Frank","Sirius"];
 const ANTI_TANK = ["Bea","Colt","Belle","Piper","Spike","Colette","Shelly","Griff","Maisie","8-Bit","Bull"];
@@ -476,7 +477,7 @@ function counter(b,e){ // Vorteil von b gegen Gegner e
   const has=t=>b.tags.includes(t), ehas=t=>e.tags.includes(t);
   switch(e.cls){
     case "T": if(has("at")||inL(TANK_KILLERS,b))s+=1.5; else if(dps(b)>=3)s+=.5; if(b.cls==="R"||b.cls==="M")s-=.5; break;
-    case "A": if(has("k"))s+=1; if(b.cls==="T")s+=.75; if(inL(ANTI_ASSASSIN,b))s+=.6; if(b.cls==="R")s-=1.2; if(b.cls==="M")s-=.8; break;
+    case "A": if(has("k"))s+=1; if(b.cls==="T")s+=.75; if(inL(ANTI_ASSASSIN,b)&&!(b.name==="Pearl"&&PEARL_NOT.includes(e.name)))s+=.6; if(b.cls==="R")s-=1.2; if(b.cls==="M")s-=.8; break;
     case "R": if(b.cls==="A")s+=1.5; if(has("m"))s+=.5; if(has("w"))s+=.75; if(b.cls==="T")s+=.5; break;
     case "M": if(b.cls==="A")s+=1.2; if(b.cls==="R")s+=.8; if(b.cls==="T")s-=1; if(has("m"))s+=.3; break;
     case "C": if(b.cls==="M")s+=.5; if(b.cls==="R")s+=.3; break;
@@ -484,7 +485,7 @@ function counter(b,e){ // Vorteil von b gegen Gegner e
     case "D": if(b.cls==="M"&&e.range<3)s+=.4; break;
   }
   if(b.cls==="T"&&(ehas("at")||inL(ANTI_TANK,e)||inL(TANK_KILLERS,e)))s-=1.2;
-  if(b.cls==="A"&&(ehas("k")||inL(ANTI_ASSASSIN,e)))s-=.8;
+  if(b.cls==="A"&&(ehas("k")||(inL(ANTI_ASSASSIN,e)&&!(e.name==="Pearl"&&PEARL_NOT.includes(b.name)))))s-=.8;
   s+=userC(b.name,e.name); s-=userC(e.name,b.name)*.875;
   // Nutzer 29.11.: echte Matchup-Daten mit vielen Spielen (ab 500) zählen 1,5-fach, das Modell dann nur halb
   const v=VS[b.name+"|"+e.name], w=VS[e.name+"|"+b.name], big=(v&&v[1]>=500)||(w&&w[1]>=500);
@@ -768,6 +769,7 @@ function score(name,map,mates,enemies,slot,team){
     else if(at>=2&&atM(b)){ s-=2; why.push(["-","schon 2 Anti-Tanks"]) } }
   // Nutzer: Chuck wird fast nur in Heist und Hot Zone gespielt → in anderen Modi weit nach unten
   if(b.name==="Chuck"&&!["heist","hz"].includes(map.mode)){ s-=8; why.unshift(["-","nur Heist/Hot Zone"]) }
+  if(b.name==="Chuck"&&team===myTeam()){ s-=1.5; why.push(["-","kein Favorit"]) } // Nutzer 29.11.: Chuck leicht abwerten (nur eigene Picks)
   // Nutzer: Shelly in Heist nur gegen drei Tanks/Nahkämpfer; Abzug umso größer, je seltener sie auf der Map gespielt wird
   if(b.name==="Shelly"&&map.mode==="heist"&&enB.filter(e=>e.cls==="T"||e.range===1).length<3){
     s-=4+6*(1-Math.min(1,mapPr(map,"Shelly")/.05)); why.unshift(["-","schwach in Heist"]) }
@@ -830,7 +832,7 @@ function score(name,map,mates,enemies,slot,team){
 }
 // Ban-Plan je nach Position
 // Nutzer-Erfahrung: Brawler, die auf einer Map besonders nerven, im Bann höher (Squeak auf Dry Season, 29.11.)
-const BAN_BONUS = {"Dry Season":{"Squeak":[5,"nervig hier"]}, "Hot Potato":{"Bibi":[5,"höchste Winrate hier"]}}; // Bibi HP: 57 %/58 %
+const BAN_BONUS = {"Dry Season":{"Squeak":[5,"nervig hier"]}, "Hot Potato":{"Bibi":[5,"höchste Winrate hier"]}, "Flaring Phoenix":{"Brock":[4,"stärkster Pick hier"]}}; // Brock FP: 55 % bei 58 % Pickrate (M+), Legendary 55 % // Bibi HP: 57 %/58 %
 function banPlan(map){
   ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1; TIGHTMAP=map.open===0||map.name==="Sneaky Fields";
   const u=new Set(S.picks.filter(Boolean).concat(S.bans).map(n=>n.toLowerCase()));
