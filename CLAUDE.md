@@ -143,10 +143,16 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Pick 5, Team anfällig: wer das Team absichert (A < 0,75), +3 + (Map-Winrate − 50 %) × 40 (0,5–4; Legendary halb/halb; ohne Daten +0,5),
   „Assassinen-Abwehr“; „stoppt“/Abwehr-Bonus halb bei Map-Pickrate < 1,5 %.
 - Nutzer 29.11. abends: Bann-Vorschläge (`banPlan`) + (Map-Winrate − 50 %) × n/(n+300) × 100 (Legendary-Mischung wie `mapFit`, nur ab 5 % `enemyPr`),
-  Grund „Map-Winrate x %“ ab 53 %. Offene Map (open = 2) + Gegner-Sniper: 8-Bit −6 („schwach vs Sniper“, Daten sagen +6 % vs Piper, Nutzer-Erfahrung geht vor),
+  Grund „Map-Winrate x %“ ab 53 %. Offene Map (open = 2) + Gegner-Sniper: 8-Bit −8 (29.11. spät von −6, weil echte Daten jetzt stärker zählen) („schwach vs Sniper“, Daten sagen +6 % vs Piper, Nutzer-Erfahrung geht vor),
   Lou −4 („weniger Range“).
 - Nutzer 29.11. abends (Konter-Prüfung): `counter()` Matchup-Daten ab 500 Spielen ×15 statt ×10, Atlas-Modell dann ×5 statt ×10
   (Modell hatte z. B. Sprout auf Shooting Star überbewertet). „kaum gespielt“: ≤ 1,0 % (pr < 0,0105) −9, < 0,5 % −11 (vorher −4,5/−7).
+- Nutzer 29.11. spät: Dynamike +8 gegen Gegner-Hank („öffnet Wände gegen Hank“, Daten +6,1 %). Rico: Map-Aufbau-Wert auf walls ≥ 2 nie negativ.
+  Last Pick: Assassinen mit Map-Pickrate ≤ 3 % (max. Masters+/Legendary) −3 („Last Pick selten hier“), kein „Konter-Pick: Winrate halb“.
+  `BAN_BONUS` (banPlan): Dry Season Squeak +5 („nervig hier“, Nutzer; Daten 46 %/52 %). Undermine bush = 2 (Büsche an den Seiten, eigener Tipp-Text).
+  Darryl an Pick 4/5 vor Gegner-Last-Pick, Colette frei: −3 („Colette frei“). Colette gegen Piper/Brock/Mandy/Belle −1 („weniger Range“;
+  Daten sagen Colette +2,6/+4,3 %, deshalb nur −1). Bolt: nur als eigener Last Pick, sonst −10 („nur als Last Pick“); auch beim Last Pick −10,
+  wenn Gegner Lou, Charlie oder Colette haben. Abgelehnt: Griff als Konter gegen Chuck (Daten: Griff −4,1 %).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken

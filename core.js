@@ -124,7 +124,7 @@ const MODES = {gem:"Gem Grab",ball:"Brawl Ball",heist:"Heist",hz:"Hot Zone",ko:"
 const DEFAULT_MAPS = [
  ["Hard Rock Mine","gem",1,2,1,"Gene,Amber,Cosmo,Mr. P,Tick,Gale,Sandy,Lou"],
  ["Gem Fort","gem",1,2,1,"Gene,Tick,Cosmo,Amber,Gale,Mr. P,Wendy"],
- ["Undermine","gem",2,1,0,"Piper,Belle,Vince,Mandy,Gene,R-T,Amber"],
+ ["Undermine","gem",2,1,2,"Piper,Belle,Vince,Mandy,Gene,R-T,Amber"],
  ["Double Swoosh","gem",1,1,2,"Sandy,Tara,Bo,Gene,Cosmo,Kenji"],
  ["Center Stage","ball",1,1,1,"Gale,Shade,Damian,Kenji,Melodie,Bolt,Trunk,Frank"],
  ["Pinball Dreams","ball",1,2,0,"Gale,Tick,Bolt,Trunk,Shade,Frank,Lou"],
@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291703"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291724"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -305,7 +305,7 @@ function teamHint(mine,en,map){
     ball:"Brawl Ball: erst Gegner ausschalten, dann mit dem Ball nach vorne. Ball nicht ohne Super ins Leere spielen.",
     hz:"Hot Zone: zu dritt in der Zone, nicht einzeln reinlaufen."}[map.mode];
   if(mb.some(b=>b.name==="Lou")&&mb.some(b=>b.name==="Berry")) out.push("Lou und Berry: mit Lous Super und Berrys Angriff den Gegnern die Wege abschneiden.");
-  if(map.bush===2||(map.mode==="ball"&&map.bush>=1)) out.push("Büsche: Vision-Gear ausrüsten und die Mitte kontrollieren.");
+  if(map.bush===2||(map.mode==="ball"&&map.bush>=1)) out.push(`Büsche: Vision-Gear ausrüsten und ${map.name==="Undermine"?"die Büsche an den Seiten":"die Mitte"} kontrollieren.`);
   if(mode) out.push(mode);
   out.push(p>=.55?"Ihr habt den besseren Draft: Druck machen und Vorteile direkt ausspielen.":p<=.45?"Die Gegner haben den stärkeren Draft: sicher spielen, zusammenbleiben und auf ihre Fehler warten.":"Ausgeglichener Draft: Zusammenspiel und die ersten Duelle entscheiden.");
   return out.slice(0,5);
@@ -440,6 +440,7 @@ function mapFit(b,map,enemy){ // enemy: Bewertung als Gegner-Pick (Banns, Gegner
   if(b.cls==="A") t+=-o + .5*w + bu;
   if(b.cls==="R") t+=-o + 1.5*w;
   if(b.tags.includes("v")) t+=bu;
+  if(b.name==="Rico"&&map.walls>=2) t=Math.max(t,0); // Nutzer 29.11.: Rico prallt von Wänden ab, viele Wände sind kein Nachteil (Triple Dribble)
   s+=t;
   if(t>=1) why.push(["+", map.open===2?"offene Map":map.walls===2?"viele Wände":"Map-Aufbau passt"]);
   if(t<=-1) why.push(["-", map.open===2?"zu offen":"Map-Aufbau ungünstig"]);
@@ -561,7 +562,10 @@ function score(name,map,mates,enemies,slot,team){
   // auch früh gepickt und verlieren dann öfter, ihre Map-Winrate ist für den Last Pick daher zu niedrig. Beim Last Pick zählt
   // eine schwache Map-Winrate bei ihnen nur halb.
   const mrw=map.st&&map.st[b.name];
-  if(slot===5&&mrw&&mrw.n>=40&&mrw.wr<.5&&(b.cls==="A"||inL(LASTPICK,b)||b.name==="Gigi")){
+  // Nutzer 29.11.: Assassinen, die auf der Map kaum gespielt werden (≤ 3 %, Kenji auf Dry Season), als Last Pick −3 und ohne Winrate-Ausgleich
+  const lprA=map.st?Math.max(mapPr(map,b.name),(legS(map,b.name)||[0])[0]):1, rareA=slot===5&&b.cls==="A"&&lprA<=.03;
+  if(rareA){ s-=3; why.push(["-","Last Pick selten hier"]) }
+  if(slot===5&&!rareA&&mrw&&mrw.n>=40&&mrw.wr<.5&&(b.cls==="A"||inL(LASTPICK,b)||b.name==="Gigi")){
     const back=(.5-mrw.wr)*(map.mode==="ko"&&mrw.n>=500?18:10)*.5; s+=back;
     if(back>=.2) why.push(["+","Konter-Pick: Winrate halb"]) }
   // Konter
@@ -705,10 +709,19 @@ function score(name,map,mates,enemies,slot,team){
       s+=(wr==null?.5:Math.max(.5,Math.min(4,3+(wr-.5)*40)))*rare; why.push(["+","Assassinen-Abwehr"]) } }
   // Nutzer 29.11. abends: auf offenen Maps gegen Gegner-Sniper sind 8-Bit (wird von Snipern gekontert) und Lou (weniger Range) schwach
   if(map.open===2&&en.some(e=>e.cls==="M"||(e.range===3&&e.cls==="D"))){
-    if(b.name==="8-Bit"){ s-=6; why.push(["-","schwach vs Sniper"]) }
+    if(b.name==="8-Bit"){ s-=8; why.push(["-","schwach vs Sniper"]) }
     if(b.name==="Lou"){ s-=4; why.push(["-","weniger Range"]) } }
   // Nutzer 29.11.: Griff öffnet die Map gegen Gegner mit kurzer Reichweite (Nita, Tanks …)
   if(b.name==="Griff"){ const sr=enB.filter(e=>e.range===1); if(sr.length){ s+=1.5; why.push(["+","öffnet die Map"]) } }
+  // Nutzer 29.11. abends: Dynamike sprengt die Wände gegen Hank (Daten +6,1 %)
+  if(b.name==="Dynamike"&&enB.some(e=>e.name==="Hank")){ s+=8; why.unshift(["+","öffnet Wände gegen Hank"]) }
+  // Colette hat weniger Range als die langen Sniper (Nutzer; Daten sagen eher das Gegenteil, deshalb nur −1)
+  { const ls=enB.filter(e=>["Piper","Brock","Mandy","Belle"].includes(e.name)); if(b.name==="Colette"&&ls.length){ s-=1; why.push(["-","weniger Range"]) } }
+  // Bolt nur als eigener Last Pick und nur, wenn die Gegner keinen Konter (Lou, Charlie, Colette) haben
+  if(b.name==="Bolt"){ const bc=enB.filter(e=>["Lou","Charlie","Colette"].includes(e.name));
+    if(slot!==5){ s-=10; why.unshift(["-","nur als Last Pick"]) } else if(bc.length){ s-=10; why.unshift(["-",`Konter: ${bc.map(e=>e.name).join(", ")}`]) } }
+  // Darryl an Pick 4/5 vor dem Gegner-Last-Pick, Colette noch frei: sie zerlegt ihn
+  if(b.name==="Darryl"&&(slot===3||slot===4)&&plan.later>0&&!used().has("colette")){ s-=3; why.unshift(["-","Colette frei"]) }
   // Nita nur auf Maps mit vielen Büschen gut oder als Tank-Konter
   if(b.name==="Nita"&&map.bush<2&&!enB.some(e=>e.cls==="T")){ s-=2; why.push(["-","zu wenig Büsche"]) }
   // Gigi lädt ihre Super an Brawlern mit vielen Projektilen auf (inkl. Amber; Griff nicht, Daten: Griff +3,9 % gegen Gigi)
@@ -810,6 +823,8 @@ function score(name,map,mates,enemies,slot,team){
   return {name:b.name,b,s,why,dp,mr,fp};
 }
 // Ban-Plan je nach Position
+// Nutzer-Erfahrung: Brawler, die auf einer Map besonders nerven, im Bann höher (Squeak auf Dry Season, 29.11.)
+const BAN_BONUS = {"Dry Season":{"Squeak":[5,"nervig hier"]}};
 function banPlan(map){
   ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1;
   const u=new Set(S.picks.filter(Boolean).concat(S.bans).map(n=>n.toLowerCase()));
@@ -836,6 +851,7 @@ function banPlan(map){
     if(pos===6&&inL(BLIND,b)){s+=.4}
     reserve.forEach(r=>{ if(counter(b,r)>=1.2){s+=1.3;why.unshift("kontert "+r.name)} });
     if(b.name==="Squeak"&&popRank(map,"Squeak")<=12){s+=2.3;why.unshift("oft gepickt")}
+    const bb=(BAN_BONUS[map.name]||{})[b.name]; if(bb){s+=bb[0];why.unshift(bb[1])}
     // Bann von Lou/Bo öffnet die Gray-Emz-Kombi für euren Doppel-Pick (2+3 bzw. 4+5)
     if(GE_STOP.includes(b.name)&&map.mode==="hz"&&!GE_OFF.includes(map.name)&&!u.has("gray")&&!u.has("emz")){s+=.8;why.push("öffnet Gray + Emz")}
     if(team==="A"&&pos!==1){ if(b.cls==="A"||b.cls==="R"||inL(LASTPICK,b)||(inL(ANTI_TANK,b)&&["ball","heist"].includes(map.mode))){s+=.9;why.unshift("gefährlicher Last Pick")} }
