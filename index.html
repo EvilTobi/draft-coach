@@ -404,7 +404,7 @@ const DEFAULT_MAPS = [
  ["Ring of Fire","hz",2,0,2,"Amber,Tick,Lou,Cosmo,Mr. P,Grom"],
  ["Belle's Rock","ko",1,1,1,"Belle,Piper,Mandy,Vince,Gene,Byron,Wendy"],
  ["New Horizons","ko",2,1,1,"Piper,Mandy,Belle,Vince,Pierce,Byron,Angelo"],
- ["Out in the Open","ko",2,0,1,"Piper,Mandy,Belle,Vince,Angelo,Byron"],
+ ["Out in the Open","ko",2,0,2,"Piper,Mandy,Belle,Vince,Angelo,Byron"],
  ["Flaring Phoenix","ko",1,1,1,"Mandy,Belle,Gene,Vince,Kenji,Wendy"],
  ["Shooting Star","bounty",2,0,1,"Piper,Mandy,Belle,Vince,Bea,Angelo"],
  ["Hideout","bounty",0,2,1,"Tick,Grom,Mr. P,Juju,Larry & Lawrie,Shade"],
@@ -675,6 +675,7 @@ const MAP_BONUS = {"Parallel Plays":{"Juju":[2.5,"Wasser-Map"]},
   // Nutzer 28.11.: auf Hot Potato lieber Rico/Colt als First Pick (Lou wird dort leicht gekontert)
   "Hot Potato":{"Rico":[3,"Safe-Schaden"],"Colt":[3,"Safe-Schaden"]}};
 // Brawler mit vielen Projektilen: laden Gigis Super schnell auf (Nutzer-Erfahrung)
+const SCOUTS = ["Squeak","Gene","Bo","Tara"]; // können Büsche aufdecken/absuchen (Nutzer 29.11.)
 const MULTI_PROJ = ["Amber","Griff","Meg","Gene","Colt","Rico","Tara","Shelly","Spike","8-Bit"]; // nicht Bull/Darryl: gegen die verliert Gigi im Nahkampf
 // Sniper mit Einzelschuss: Mr. Ps Portal fängt die Schüsse ab (Nutzer-Erfahrung: Piper ist gegen Mr. P mit Super nutzlos)
 const MRP_PREY = ["Piper","Belle","Mandy","Angelo","Bea","Brock","Nani"];
@@ -903,7 +904,7 @@ function score(name,map,mates,enemies,slot,team){
   // Mr. P lädt seine Super schnell gegen Gegner mit mittlerer Range oder viel HP (sie „füttern“ ihn);
   // gegen Sniper auf offenen Maps kommt er wegen geringerer Reichweite kaum zum Treffen und stirbt schnell
   if(b.name==="Mr. P"){
-    const feed=enB.filter(holdsSpace), snip=enB.filter(e=>e.cls==="M"||(e.range===3&&e.cls==="D"));
+    const feed=enB.filter(holdsSpace), snip=enB.filter(e=>e.cls==="M"||(e.range===3&&e.cls==="D"&&e.name!=="Vince")); // Nutzer 29.11.: Vince hat nicht mehr Range als Mr. P
     if(feed.length){ s+=Math.min(1.5,.7*feed.length); why.push(["+",`Super-Futter: ${feed.map(e=>e.name).join(", ")}`]) }
     if(snip.length&&map.open>=1){ s-=(map.open===2?1.3:.6)*snip.length;
       why.unshift(["-",`mehr Range: ${snip.map(e=>e.name).join(", ")}`]) }
@@ -947,11 +948,23 @@ function score(name,map,mates,enemies,slot,team){
   // Nutzer 28.11.: Pick 4/5, Gegner haben noch den Last Pick und eine starke Assassine ist frei (Edgar auf Undermine)
   // → Brawler, die sie hart kontern, nach oben (nur wenn im Team noch keiner sie kontert)
   if((slot===3||slot===4)&&plan.later>0){ const u=used();
-    // die drei wahrscheinlichsten freien Assassinen (Pickrate im eigenen Rang), absteigend gewichtet
-    const fa=NAMES.filter(n=>n!==b.name&&!u.has(n.toLowerCase())).map(get).filter(x=>x.cls==="A"&&x.meta>=7&&(!map.st||enemyPr(map,x.name)>=.035))
-      .sort((p,q)=>enemyPr(map,q.name)-enemyPr(map,p.name)).slice(0,3);
-    const hit=fa.map((a,i)=>({a,w:[1.5,.8,.5][i]})).filter(o=>hardC(b.name,o.a.name)>=.8&&!tm.some(t=>hardC(t.name,o.a.name)>=.8));
-    if(hit.length){ s+=hit.reduce((z,o)=>z+o.w,0)*(slot===4?1.2:1); why.push(["+",`stoppt ${hit.slice(0,2).map(o=>o.a.name).join(", ")}`]) } }
+    // die vier wahrscheinlichsten freien Assassinen (Pickrate im eigenen Rang), absteigend gewichtet; ab Meta 6, damit Fang mitzählt (Nutzer 29.11.)
+    const fa=NAMES.filter(n=>n!==b.name&&!u.has(n.toLowerCase())).map(get).filter(x=>x.cls==="A"&&x.meta>=6&&(!map.st||enemyPr(map,x.name)>=.035))
+      .sort((p,q)=>enemyPr(map,q.name)-enemyPr(map,p.name)).slice(0,4);
+    // Nutzer 29.11.: ist das Team an Pick 5 schon anfällig für Assassinen, zählen Konter dagegen 1,5-fach …
+    const weakA=slot===4&&tm.length&&threats(tm,map).A>=.75;
+    const hit=fa.map((a,i)=>({a,w:[1.5,.8,.5,.4][i]})).filter(o=>hardC(b.name,o.a.name)>=.8&&!tm.some(t=>hardC(t.name,o.a.name)>=.8));
+    if(hit.length){ s+=hit.reduce((z,o)=>z+o.w,0)*(slot===4?1.2:1)*(weakA?1.5:1); why.push(["+",`stoppt ${hit.slice(0,2).map(o=>o.a.name).join(", ")}`]) }
+    // … und wer das Team nicht absichert, bekommt einen deutlichen Abzug (sonst verliert man sofort gegen Mortis, Edgar …)
+    if(weakA&&fa.length&&threats(tm.concat([b]),map).A>=.75&&!hit.length){ s-=8; why.unshift(["-","keine Assassinen-Abwehr"]) } }
+  // Nutzer 29.11.: Griff öffnet die Map gegen Gegner mit kurzer Reichweite (Nita, Tanks …)
+  if(b.name==="Griff"){ const sr=enB.filter(e=>e.range===1); if(sr.length){ s+=1.5; why.push(["+","öffnet die Map"]) } }
+  // Nita nur auf Maps mit vielen Büschen gut oder als Tank-Konter
+  if(b.name==="Nita"&&map.bush<2&&!enB.some(e=>e.cls==="T")){ s-=2; why.push(["-","zu wenig Büsche"]) }
+  // Gigi lädt ihre Super an Brawlern mit vielen Projektilen auf (inkl. Amber; Griff nicht, Daten: Griff +3,9 % gegen Gigi)
+  if(enB.some(e=>e.name==="Gigi")&&inL(MULTI_PROJ,b)&&b.name!=="Griff"){ s-=2.5; why.unshift(["-","füttert Gigi"]) }
+  // Maps mit vielen Büschen: einer im Team sollte Büsche scouten können (Nutzer 29.11., Out in the Open)
+  if(map.bush===2&&tm.length&&inL(SCOUTS,b)&&!tm.some(t=>inL(SCOUTS,t))){ s+=1.5; why.push(["+","scoutet Büsche"]) }
   // Werfer früh (Pick 1–3): Assassinen sind noch frei und kontern ihn (Nutzer). Mr. P nur leicht. Ausnahme: Map-Bonus (Juju auf Parallel Plays)
   if(lobby(b)&&b.name!=="Mr. P"&&slot<=2&&!(MAP_BONUS[map.name]||{})[b.name]){
     const u=used(), freeA=NAMES.filter(n=>!u.has(n.toLowerCase())).map(get).filter(x=>x.cls==="A"&&x.meta>=7);

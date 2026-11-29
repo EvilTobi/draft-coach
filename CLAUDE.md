@@ -127,6 +127,11 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   `PLAY_TIPS` Brock>Mortis (Daten: Mortis +2,5 %, deshalb kein Konter); `teamHint` Sirius: erst Schatten sammeln.
 - Nutzer 29.11.: Heist (`mapFit`): Map-Winrate ×15 statt ×10, Top-Pick-Bonus halb, `dps` ≥ 3 und Map-Winrate ≥ 50 % → +1 („viel Schaden“).
   Mr. P in Hot Zone −1 („Zu wenig dps“). Vision-Gear-Tipp auch in Brawl Ball bei bush ≥ 1.
+- Nutzer 29.11. nachmittags: Mr.-P-Warnung „mehr Range“ nicht für Vince. „stoppt X“ jetzt 4 Assassinen ab Meta 6 (Fang zählt),
+  Gewichte 1,5/0,8/0,5/0,4. Pick 5 mit Gegner-Last-Pick und Team schon anfällig für Assassinen (`threats(tm).A` ≥ 0,75):
+  Konter ×1,5, wer nicht absichert und nichts stoppt −8 („keine Assassinen-Abwehr“). Griff +1,5 gegen Range-1-Gegner („öffnet die Map“).
+  Nita −2 bei bush < 2 ohne Gegner-Tank. Gegner hat Gigi: `MULTI_PROJ` außer Griff −2,5 („füttert Gigi“, Amber inkl.; Daten: Griff +3,9 %).
+  Out in the Open bush = 2. `SCOUTS` (Squeak, Gene, Bo, Tara) +1,5 auf bush-2-Maps, wenn im Team noch kein Scout.
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken
   (`aNote`, nur Brawler ab 3,5 % Pickrate). Vision-Gear-Tipp bei bush = 2 (Dry Season auf bush 1 gesetzt, Nutzer: wenig Büsche).
   Ring of Fire = offen, wenig Wände, viele Büsche außen (Nutzer). Cosmo `MAP_BONUS` Ring of Fire +6 (Nutzer; Daten: 48 % Map-Winrate, verliert gegen Mortis/Edgar/Mandy). Weich: Bo>Amber, Mr. P>Chester;
