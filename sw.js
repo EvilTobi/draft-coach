@@ -1,8 +1,10 @@
 // Offline-Cache. VERSION bei jedem Update erhöhen, damit alle Geräte die neue Fassung laden.
-const VERSION = "draft-coach-202611291558";
+const VERSION = "draft-coach-202611291613";
 const CORE = [
   "./",
   "index.html",
+  "schnell.html",
+  "core.js",
   "data/stats.js",
   "data/buffies.js",
   "manifest.webmanifest",
@@ -45,10 +47,12 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   // Versions-Check der App: immer frisch aus dem Netz, nie aus dem Cache
   if (new URL(req.url).pathname.endsWith("/sw.js")) return;
-  // Seite selbst: erst Netz (für Updates), sonst Cache
-  if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put("index.html", c)); return r; })
-      .catch(() => caches.match("index.html")));
+  // Seite selbst und core.js (Bewertungslogik): erst Netz (für Updates), sonst Cache
+  const path = new URL(req.url).pathname;
+  if (req.mode === "navigate" || path.endsWith("/core.js")) {
+    const key = path.endsWith("/core.js") ? "core.js" : path.endsWith("schnell.html") ? "schnell.html" : "index.html";
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(key, c)); } return r; })
+      .catch(() => caches.match(key)));
     return;
   }
   // Alles andere (Bilder, Icons, Schriften): erst Cache, sonst Netz und merken

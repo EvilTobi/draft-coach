@@ -69,8 +69,8 @@ def _fetch(url, tries, pause):
     log("  ! fehlgeschlagen:", url, err)
     return None
 
-# ---------- Namen vereinheitlichen (Schreibweise aus index.html) ----------
-html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+# ---------- Namen vereinheitlichen (Schreibweise aus core.js, Brawler-Liste RAW) ----------
+html = open(os.path.join(ROOT, "core.js"), encoding="utf-8").read()
 raw = html[html.index("const RAW = `") + 13:]
 NAMES = [l.split("|")[0] for l in raw[:raw.index("`")].split("\n")]
 LOW = {re.sub(r"[^a-z0-9]", "", n.lower()): n for n in NAMES}
@@ -366,10 +366,12 @@ ver = f"{datetime.datetime.now(datetime.timezone.utc):%Y%m%d%H%M}"
 sw = open(SW, encoding="utf-8").read()
 sw = re.sub(r'const VERSION = "[^"]*";', f'const VERSION = "draft-coach-{ver}";', sw)
 open(SW, "w", encoding="utf-8").write(sw)
-# App-Version in index.html gleich halten (Anzeige „App-Version“ + Update-Hinweis)
+# App-Version in core.js gleich halten (Anzeige „App-Version“ + Update-Hinweis)
+CORE = os.path.join(ROOT, "core.js")
+core = open(CORE, encoding="utf-8").read()
+open(CORE, "w", encoding="utf-8").write(re.sub(r'const APP_VERSION = "[^"]*";', f'const APP_VERSION = "{ver}";', core))
 IDX = os.path.join(ROOT, "index.html")
 idx = open(IDX, encoding="utf-8").read()
-idx = re.sub(r'const APP_VERSION = "[^"]*";', f'const APP_VERSION = "{ver}";', idx)
 # Changelog-Eintrag für das Daten-Update oben einfügen
 now = datetime.datetime.now(datetime.timezone.utc)
 idx = idx.replace("const CHANGELOG = [\n", "const CHANGELOG = [\n" + f' {{v:"{ver}", d:"{now:%d.%m.%Y}", t:"Daten aktualisiert", items:["Statistiken neu geladen (Stand {stats["generated"]})."]}},\n', 1)

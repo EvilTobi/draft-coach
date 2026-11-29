@@ -4,15 +4,22 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
 (GitHub Pages, Branch `main`, Ordner `/`). Kein Build-Schritt, keine Abhängigkeiten.
 
 ## Dateien
-- `index.html` – komplette App (Brawler-Daten `RAW`, Maps `DEFAULT_MAPS`, Regeln, UI). Vanilla JS, Zustand in localStorage (`rdc-state`).
+- `core.js` – Daten (`RAW`, `DEFAULT_MAPS`), alle Regeln und die Bewertung (`score`, `banPlan`, `teamHint` …), `APP_VERSION`, Speicher,
+  `recordDraft`. Gemeinsam für beide Seiten; Regeln hier ändern. Klassische Skripte teilen globale `const`/`let`.
+- `index.html` – ausführliche Ansicht (UI, Verlauf, Export, Changelog). Vanilla JS, Zustand in localStorage (`rdc-state`).
+- `schnell.html` – Schnellmodus (Test, Nutzer 29.11.): jeder Bann/Pick mit 1 Tipp auf Brawler-Bilder, Gegner-Raster = häufigste Picks
+  der Map (`enemyPr`), eigene Picks Top 3 + „Nehmen“, Vorschau auf den nächsten eigenen Pick, Pick 5 neben Pick 4. Eigener Zustand
+  (`rdc-qstate`, `RDC_STATE_KEY`), gleicher Verlauf `rdc-hist` (Einträge mit `q:1`, im Export „Schnellmodus“). Layout nach Entwurf vom 22.11.
+- `icons/b/<normN>.webp` – Brawler-Porträts (128 px) aus dem Fandom-Wiki (`<Name> Portrait.png`), `scripts/update_portraits.py`
+  (neue Brawler: Skript ohne `--alle` lädt nur fehlende).
 - `data/stats.js` – `window.STATS`, erzeugt von `scripts/update_data.py` (nicht von Hand bearbeiten).
 - `scripts/update_data.py` – lädt alle Quellen (~15 min). Lokal: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 scripts/update_data.py`;
   optional `DRAFT_CACHE=<ordner>` als Download-Zwischenspeicher. Erhöht automatisch `VERSION` in `sw.js`.
   Kurz nach Season-Start nutzt es trotzdem die neue Atlas-Season (aktuelle Balance); fehlende Rang-Gruppen bekommen den
   Skill der höchsten vorhandenen. Nur bei < 300 Masters-Spielen: `ATLAS_FALLBACK=<data.json>` oder bisheriges Modell.
 - Nutzer-Wunsch: kaum Daten vor der letzten Balance-Änderung (zuletzt 11.11.2026). DraftMeta 7 Tage, Corestats 9 Tage.
-- `sw.js` – Offline-Cache. **Bei jeder Änderung `VERSION` erhöhen**, sonst bekommen installierte Apps das Update nicht.
-  `APP_VERSION` in `index.html` immer gleich halten (Zeitstempel ohne `draft-coach-`): wird im Hinweis-Kasten als
+- `sw.js` – Offline-Cache (Seiten und `core.js` erst Netz, Rest erst Cache). **Bei jeder Änderung `VERSION` erhöhen**, sonst bekommen installierte Apps das Update nicht.
+  `APP_VERSION` in `core.js` immer gleich halten (Zeitstempel ohne `draft-coach-`): wird im Hinweis-Kasten als
   „App-Version“ angezeigt; die App lädt `sw.js` frisch (SW lässt sie durch) und meldet „Neue Version verfügbar“.
   **Changelog** (`CHANGELOG` in `index.html`, aufklappbar unter dem Verlauf): bei jedem Live-Update oben einen Eintrag mit
   `v` = neue APP_VERSION (Literal, nicht die Variable), Datum, Titel und einfachen Sätzen ergänzen. `update_data.py` fügt

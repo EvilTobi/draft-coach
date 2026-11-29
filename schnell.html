@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draft Coach Schnellmodus</title>
+<meta name="description" content="Schnellmodus des Ranked Draft Coach: jeder Bann und Pick mit einem Tipp auf das Brawler-Bild.">
+<meta name="theme-color" content="#12111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#12111f; --panel:#1c1a30; --panel-2:#26233f; --line:#36325a;
+  --fg:#f2efff; --muted:#a29fc4;
+  --accent:#ffc83d; --accent-ink:#2a1f00;
+  --blue:#3d8bff; --red:#ff4d63; --good:#3fd68b; --bad:#ff6b7d;
+  --f-display:"Lilita One","Arial Black",Impact,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.4;
+  padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.sub{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px;min-height:40px}
+.btn:hover{border-color:#5a5590}
+.btn.y{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Kopf */
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0;letter-spacing:.01em}
+.hd h1 span{color:var(--accent)}
+.badge{background:#3a2f0a;color:var(--accent);border:1px solid #6b5514;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.hd .sp{flex:1}
+.hd a{color:var(--muted);font-size:13px}
+
+/* Einstellungen */
+.setup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.mapsel{display:flex;align-items:center;gap:10px;min-width:0}
+.mapsel img{width:72px;height:44px;object-fit:cover;border-radius:8px;flex:none;background:var(--panel-2)}
+select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;max-width:230px}
+.mapsel .mt{font-size:12px;color:var(--muted)}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grp>.sub{margin-right:2px}
+.posbtn{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--panel-2);font-weight:800}
+.posbtn.tA{border-color:#2d5fae}.posbtn.tB{border-color:#a83446}
+.posbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.setup .sp{flex:1}
+
+/* Bans */
+.bans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.bans .lbl{font-weight:700;font-size:14px}
+.bchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 10px 3px 3px;font-size:13px;font-weight:700;min-height:38px}
+.bchip img,.bchip .ini{width:30px;height:30px;border-radius:50%}
+.bchip small{font-weight:500;color:var(--muted)}
+.bchip.on{background:#3a1d2a;border-color:#7a2c40;color:#ffb3bf}
+.bchip.on small{color:#ffb3bf}
+.bchip.keep{border-style:dashed;cursor:default}
+
+/* Draft-Leiste */
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.slot{position:relative;border-radius:12px;padding:7px 8px;background:var(--panel);border:2px solid var(--line);min-height:64px;display:flex;gap:8px;align-items:center;text-align:left;min-width:0}
+.slot.tA{border-color:#2d5fae}.slot.tB{border-color:#a83446}
+.slot.now{border-color:var(--accent);box-shadow:0 0 0 3px #ffc83d33;background:#2a2640}
+.slot img,.slot .ini{width:46px;height:46px;border-radius:10px;flex:none}
+.slot .n{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.slot .b{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.now .b{color:var(--accent)}
+.slot.empty .b{color:#5d5985}
+.slot .me{color:var(--accent)}
+
+.hint{background:#3a2f0a;border:1px solid #6b5514;color:#ffe3a1;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px}
+
+/* Hauptbereich */
+.main{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.status{font-family:var(--f-display);font-size:21px;font-weight:400;margin:0}
+.status.en{color:var(--red)} .status.my{color:var(--accent)}
+.status small{font-family:var(--f-body);font-size:13px;color:var(--muted);margin-left:6px;font-weight:500}
+
+/* Kacheln */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.tile{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:6px 4px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.tile:hover{border-color:var(--accent)}
+.tile img,.tile .ini{width:64px;height:64px;border-radius:10px}
+.grid.small .tile img,.grid.small .tile .ini{width:48px;height:48px}
+.tile .nm{font-weight:700;font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.small .tile .nm{font-size:11px}
+.tile .pr{font-size:11px;color:var(--muted)}
+.tile.danger{border-color:#7a2c40}
+.ini{display:flex;align-items:center;justify-content:center;font-weight:800;background:#3b3666;color:var(--fg)}
+.search{display:flex;gap:8px}
+.search input{flex:1;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;min-width:0}
+
+/* Vorschläge */
+.sg{display:flex;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;width:100%}
+.sg.top{border-color:var(--accent);background:#2a2640}
+.sg .rk{font-family:var(--f-display);font-size:22px;color:var(--accent);width:22px;text-align:center;flex:none}
+.sg img,.sg .ini{width:52px;height:52px;border-radius:10px;flex:none}
+.sg .tx{flex:1;min-width:0}
+.sg .nm{font-weight:800;font-size:17px}
+.sg .nm small{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+.sg .rs{font-size:13px;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.p{color:var(--good)} .n{color:var(--bad)}
+.sg .take{flex:none}
+.sg.mini{padding:6px 8px;gap:10px}
+.sg.mini img,.sg.mini .ini{width:40px;height:40px}
+.sg.mini .nm{font-size:15px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+
+.check{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.check div{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--muted)}
+.check b{display:block;font-size:14px}
+.ok{color:var(--good)} .mid{color:var(--accent)} .bad{color:var(--bad)}
+
+.result .rh{display:flex;justify-content:space-between;font-weight:700}
+.rbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0}
+.rbar i.tA{background:var(--blue)} .rbar i.tB{background:var(--red)}
+ul.tips{margin:0;padding-left:18px} ul.tips li{margin:2px 0}
+.gp{background:var(--bg);border-radius:10px;padding:7px 10px;font-size:13px}
+.gp b{font-size:14px}
+label{display:flex;flex-direction:column;gap:4px}
+textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
+.foot a{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:10px 16px;z-index:9}
+
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .slots{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:520px){
+  .slot img,.slot .ini{width:36px;height:36px}
+  .slot .b{font-size:13px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+  .tile img,.tile .ini{width:52px;height:52px}
+  select{max-width:170px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <h1>Draft Coach · <span>Schnellmodus</span></h1><span class="badge">Test</span>
+    <span class="sp"></span>
+    <a href="index.html">Ausführliche Ansicht</a>
+  </header>
+
+  <section class="setup" aria-label="Map und Position">
+    <div class="mapsel"><img id="mapimg" alt=""><div><select id="mapsel" aria-label="Map"></select><div class="mt" id="maptr"></div></div></div>
+    <div class="grp" id="pos" aria-label="Deine Pick-Position"></div>
+    <span class="sp"></span>
+    <div class="grp" id="rank"></div>
+    <div class="grp" id="acct"></div>
+  </section>
+
+  <section class="bans" id="bans" aria-label="Bans"></section>
+
+  <section class="slots" id="slots" aria-label="Draft"></section>
+  <div id="note"></div>
+
+  <section class="main">
+    <div class="box" id="left"></div>
+    <div class="box" id="right"></div>
+  </section>
+
+  <div class="foot"><span id="app-ver"></span> Gleiche Bewertung wie die ausführliche Ansicht; fertige Drafts landen im selben Verlauf (Export dort).
+    <br>Inoffizielle Fan-Seite. Nicht von Supercell unterstützt oder gesponsert. Brawler-Bilder: Brawl Stars Wiki (Fandom), © Supercell.</div>
+</div>
+<script src="data/stats.js"></script>
+<script src="data/buffies.js"></script>
+<script>window.RDC_STATE_KEY="qstate"; window.RDC_QUICK=true;</script>
+<script src="core.js"></script>
+<script>
+// ---------- Schnellmodus: jeder Bann und Pick mit einem Tipp ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
+const ini=n=>n.replace(/[^A-Za-z0-9]/g,"").slice(0,2);
+// Brawler-Bild (icons/b/<name>.webp), ohne Bild die Anfangsbuchstaben
+const pic=(n,cls="")=>`<img class="${cls}" src="icons/b/${normN(n)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;ini ${cls}&quot;>${esc(ini(n))}</span>'">`;
+const lv=v=>v<.35?["gut","ok"]:v<.8?["mittel","mid"]:["schwach","bad"];
+let MORE=false, SEARCH="", BANMODE=false;
+// Erster Start: leerer Draft statt des Beispiel-Drafts der ausführlichen Ansicht
+if(!store.get(STATE_KEY,null)){S.bans=[];S.picks=[null,null,null,null,null,null];S.pos=S.pos||4}
+
+function maps(){ return poolMaps().length?poolMaps():allMaps() }
+function renderSetup(){
+  const ms=maps(); if(!ms.some(m=>m.name===S.map)) S.map=ms[0].name;
+  $("mapsel").innerHTML=Object.entries(MODES).map(([k,v])=>{const l=ms.filter(m=>m.mode===k); return l.length?`<optgroup label="${v}">${l.map(m=>`<option${m.name===S.map?" selected":""}>${esc(m.name)}</option>`).join("")}</optgroup>`:""}).join("");
+  const m=curMap(); $("mapimg").src=m.img||""; $("mapimg").alt="Karte "+m.name;
+  $("maptr").textContent=[MODES[m.mode],["eng","gemischt","offen"][m.open],["wenig Wände","Wände","viele Wände"][m.walls],["keine Büsche","Büsche","viele Büsche"][m.bush]].join(" · ");
+  $("pos").innerHTML=`<span class="sub">Du bist</span>`+ORDER.map((t,i)=>`<button class="posbtn t${t}" data-pos="${i+1}" aria-pressed="${S.pos===i+1}" title="${i===0?"First Pick":i===5?"Last Pick":"Pick "+(i+1)} (Team ${t})">${i+1}</button>`).join("");
+  $("rank").innerHTML=ST.leg?`<span class="sub">Rang</span>`+[["leg","Legendary"],["mp","Masters+"]].map(([k,l])=>`<button class="chip" data-rank="${k}" aria-pressed="${RANK===k}">${l}</button>`).join(""):"";
+  $("acct").innerHTML=BUF?`<span class="sub">Account</span>`+[["","Maxed"]].concat(Object.entries(BUF.accounts).map(([k,a])=>[k,a.label])).map(([k,l])=>`<button class="chip" data-acct="${k}" aria-pressed="${(ACCT||"")===k}">${esc(l)}</button>`).join(""):"";
+}
+function renderBans(){
+  const map=curMap(), {reserve,cands}=banPlan(map), picked=new Set(S.picks.filter(Boolean).map(n=>n.toLowerCase()));
+  const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,5); // nach dem ersten Pick nur noch die gebannten zeigen
+  if(!S.bans.length&&!S.picks.some(Boolean)) S.liveBans=cands.slice(0,5).map(c=>c.n);
+  const on=n=>S.bans.some(b=>b.toLowerCase()===n.toLowerCase());
+  const extra=S.bans.filter(b=>!top.some(c=>c.n.toLowerCase()===b.toLowerCase()));
+  $("bans").innerHTML=`<span class="lbl">Bans</span>${started?"":`<span class="sub">optional, antippen</span>`}`+
+    (started?[]:reserve).map(b=>`<span class="bchip keep" title="Offen lassen für euren First Pick">${pic(b.name)}${esc(b.name)} <small>offen lassen</small></span>`).join("")+
+    top.map(c=>`<button class="bchip${on(c.n)?" on":""}" data-ban="${esc(c.n)}" ${picked.has(c.n.toLowerCase())?"disabled":""} title="${esc(c.why.join(" · "))}">${pic(c.n)}${esc(c.n)} <small>${on(c.n)?"gebannt":esc(c.why[0]||"")}</small></button>`).join("")+
+    extra.map(n=>`<button class="bchip on" data-ban="${esc(n)}">${pic(n)}${esc(n)} <small>gebannt</small></button>`).join("")+
+    (started&&!S.bans.length?`<span class="sub">keine</span>`:"")+
+    `<button class="chip" id="banmode" aria-pressed="${BANMODE}">${BANMODE?"Fertig mit Bannen":"Anderer Bann …"}</button>`;
+}
+function renderSlots(){
+  const cs=curSlot(), mt=myTeam();
+  $("slots").innerHTML=ORDER.map((t,i)=>{const p=S.picks[i], me=S.pos===i+1, who=me?"Du":t===mt?"Team":"Gegner";
+    return `<button class="slot t${t}${i===cs?" now":""}${p?"":" empty"}" ${p?`data-clear="${i}" title="Antippen zum Ändern"`:"disabled"}>${p?pic(p):""}<span style="min-width:0"><span class="n">Pick ${i+1} · <span class="${me?"me":""}">${who}</span></span><br><span class="b">${p?esc(p):i===cs?"? antippen":"–"}</span></span></button>`}).join("");
+}
+// Vorschläge für eine Position (wie in der ausführlichen Ansicht)
+function suggest(slot,picks){
+  const map=curMap(), team=ORDER[slot], keep=S.picks; S.picks=picks;
+  const mates=picks.filter((p,i)=>p&&ORDER[i]===team), enemies=picks.filter((p,i)=>p&&ORDER[i]!==team), u=used();
+  const all=NAMES.filter(n=>!u.has(n.toLowerCase())).map(n=>score(n,map,mates,enemies,slot,team)).sort((a,b)=>b.s-a.s);
+  S.picks=keep; return {all,mates,enemies,team};
+}
+const reasons=(x,k)=>x.why.filter(w=>w[0]!=="t").slice(0,k).map(([s,t])=>`<span class="${s==="+"?"p":"n"}">${s==="+"?"▲":"▼"} ${esc(t)}</span>`).join("");
+function card(x,i,mini){
+  return `<div class="sg${i===0&&!mini?" top":""}${mini?" mini":""}"><span class="rk">${i+1}</span>${pic(x.name)}<span class="tx"><span class="nm">${esc(x.name)}<small>${CLS[x.b.cls]}${TRIAL.includes(x.name)?" · Trial":""}</small></span><span class="rs">${reasons(x,mini?2:3)}</span>${!mini?`<details><summary>Alle Gründe</summary><div class="rs">${reasons(x,20)}</div></details>`:""}</span>${mini?"":`<button class="btn${i===0?" y":""} take" data-take="${esc(x.name)}">Nehmen</button>`}</div>`;
+}
+// Kachel-Raster: häufigste Picks der Map, mit Suche alle Brawler
+function tiles(){
+  const map=curMap(), u=used(), q=normN(SEARCH);
+  let list=NAMES.filter(n=>!u.has(n.toLowerCase()));
+  if(q) list=list.filter(n=>normN(n).includes(q)).sort((a,b)=>(normN(a).startsWith(q)?0:1)-(normN(b).startsWith(q)?0:1)||a.localeCompare(b));
+  else list=list.sort((a,b)=>enemyPr(map,b)-enemyPr(map,a)).slice(0,MORE?200:12);
+  const tg=BANMODE?"tban":"tpick";
+  return `<div class="grid${MORE&&!q?" small":""}">${list.map(n=>`<button class="tile" data-${tg}="${esc(n)}">${pic(n)}<span class="nm">${esc(n)}</span>${map.st?`<span class="pr">${pct(enemyPr(map,n))}</span>`:""}</button>`).join("")||`<span class="sub">Kein Brawler gefunden.</span>`}</div>
+    <div class="search"><input id="q" type="search" placeholder="Anderer Brawler: 2 Buchstaben tippen …" value="${esc(SEARCH)}" autocomplete="off" aria-label="Brawler suchen">${q?"":`<button class="btn" id="more">${MORE?"Weniger":"Alle Brawler"}</button>`}</div>`;
+}
+function teamCheck(names){ if(!names.length) return "";
+  const th=threats(names.map(get),curMap());
+  return `<div><div class="sub" style="margin-bottom:4px">Team-Check (${names.length}/3)</div><div class="check">${[["A","Assassinen"],["R","Werfer"],["T","Tanks"]].map(([k,l])=>{const [t,c]=lv(th[k]);return `<div>${l}<b class="${c}">${t}</b></div>`}).join("")}</div></div>`;
+}
+function renderMain(){
+  const map=curMap(), cs=curSlot(), mt=myTeam(), L=$("left"), R=$("right");
+  $("note").innerHTML="";
+  if(!S.pos){L.innerHTML=`<div class="status">Wähle oben deine Pick-Position.</div>`;R.innerHTML="";return}
+  if(cs<0){ renderDone(); return }
+  const team=ORDER[cs], mine=team===mt;
+  const myNames=S.picks.filter((p,i)=>p&&ORDER[i]===mt);
+  if(BANMODE){
+    L.innerHTML=`<div class="status">Bann eintragen<small>antippen fügt den Bann hinzu</small></div>`+tiles();
+  } else if(!mine){
+    L.innerHTML=`<div class="status en">Gegner pickt · Pick ${cs+1}<small>häufigste Picks auf dieser Map, 1 Tipp trägt ein</small></div>`+tiles();
+  } else {
+    const {all}=suggest(cs,S.picks), me=S.pos===cs+1;
+    S.live=S.live||{}; S.live[cs]=all.slice(0,5).map(x=>[x.name,+x.s.toFixed(1)]);
+    L.innerHTML=`<div class="status my">${me?"Du bist dran":"Teammate pickt"} · Pick ${cs+1}<small>${me?"1 Tipp übernimmt":"Vorschläge für deinen Teammate"}</small></div>`+
+      all.slice(0,3).map((x,i)=>card(x,i)).join("")+
+      `<details><summary>Plätze 4–8</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${all.slice(3,8).map((x,i)=>card(x,i+3)).join("")}</div></details>`+
+      `<div class="sub">Etwas anderes genommen? Unten antippen oder suchen.</div>`+tiles();
+    // Hinweise wie in der ausführlichen Ansicht
+    const plan=slotPlan(cs,team), notes=[];
+    if(cs===3&&ORDER[4]===team&&plan.later>0&&!S.picks.some((p,i)=>p&&ORDER[i]===team&&lobby(get(p)))&&all.slice(0,5).some(x=>isThrower(x.b)))
+      notes.push("Pick 4 und 5 absprechen: höchstens einer von euch nimmt einen Werfer, die Gegner haben noch den Last Pick.");
+    const keepLast=all.slice(0,20).find(x=>x.why.some(w=>w[1].startsWith("für Last Pick aufheben")));
+    if(keepLast) notes.push(`${keepLast.name} kontert die Gegner, ist aber ein Last Pick: für Pick 6 aufheben.`);
+    $("note").innerHTML=notes.map(t=>`<div class="hint">${esc(t)}</div>`).join("");
+  }
+  // rechts: Vorschau auf euren nächsten Pick bzw. Pick 5 neben Pick 4
+  let rh="";
+  const nextOwn=ORDER.findIndex((t,i)=>i>cs&&t===mt&&!S.picks[i]);
+  if(!mine&&nextOwn>=0){
+    const {all}=suggest(nextOwn,S.picks);
+    rh=`<div class="status" style="font-size:18px">Vorschau Pick ${nextOwn+1}${S.pos===nextOwn+1?" (du)":""}<small>ändert sich mit jedem Gegner-Pick</small></div>`+all.slice(0,3).map((x,i)=>card(x,i,true)).join("");
+  } else if(mine&&cs+1<6&&ORDER[cs+1]===mt){
+    const {all:a0}=suggest(cs,S.picks), pk=S.picks.slice(); pk[cs]=a0[0].name;
+    const {all}=suggest(cs+1,pk);
+    rh=`<div class="status" style="font-size:18px">Pick ${cs+2}${S.pos===cs+2?" (du)":" (Teammate)"}<small>falls Pick ${cs+1} = ${esc(a0[0].name)}</small></div>`+all.slice(0,2).map((x,i)=>card(x,i,true)).join("");
+  } else if(mine){
+    rh=`<div class="status" style="font-size:18px">Danach pickt der Gegner</div><div class="sub">Gegner-Picks einfach links antippen.</div>`;
+  } else {
+    rh=`<div class="status" style="font-size:18px">Gegner hat den Last Pick</div><div class="sub">Eure Picks sind fertig. Jetzt nur noch den Gegner-Pick eintragen.</div>`;
+  }
+  const wp=MD&&S.picks.some(Boolean)?`<div class="sub">Siegchance laut Modell: <b style="color:var(--fg)">${pct(winProb(myNames,S.picks.filter((p,i)=>p&&ORDER[i]!==mt),map))}</b></div>`:"";
+  R.innerHTML=rh+teamCheck(myNames)+wp;
+}
+function renderDone(){
+  const map=curMap(), mt=myTeam(), mine=S.picks.filter((_,i)=>ORDER[i]===mt), en=S.picks.filter((_,i)=>ORDER[i]!==mt);
+  const h=HIST.find(x=>x.id===S.did);
+  let res="";
+  if(MD){ const d=Math.round(winProb(mine,en,map)*100);
+    res=`<div class="result"><div class="rh"><span>Dein Team ${d} %</span><span>Gegner ${100-d} %</span></div><div class="rbar"><i class="t${mt}" style="width:${d}%"></i><i class="t${mt==="A"?"B":"A"}" style="width:${100-d}%"></i></div><div class="sub">Gewinnchance laut Modell</div></div>` }
+  const fmt=m=>`${m.d>=0?"+":"−"}${Math.abs(m.d*100).toFixed(1).replace(".",",")} %`;
+  $("left").innerHTML=`<div class="status my">Draft komplett</div>${res}<div class="sub">So spielt ihr</div><ul class="tips">${teamHint(mine,en,map).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="sub">Spielplan</div>${gamePlan(mine,en,map).map(g=>`<div class="gp"><b>${esc(g.b.name)}</b> <span class="sub">${esc(g.lane)}</span> · gegen <b>${esc(g.opp.name)}</b> <span class="${g.mu.d>=0?"p":"n"}">${fmt(g.mu)}</span>${g.tip?`<br>${esc(g.tip)}`:""}</div>`).join("")}`;
+  $("right").innerHTML=`<div class="status" style="font-size:18px">Ergebnis</div>
+    <div class="acts"><button class="btn" data-res="w" aria-pressed="${!!h&&h.res==="w"}">Gewonnen</button><button class="btn" data-res="l" aria-pressed="${!!h&&h.res==="l"}">Verloren</button></div>
+    <label><span class="sub">Notiz (landet im Export der ausführlichen Ansicht)</span><textarea id="qnote" rows="3" maxlength="500" placeholder="z. B. Mortis kam zu leicht an unsere Sniper ran">${esc(h&&h.note||"")}</textarea></label>
+    <button class="btn y" id="reset">Neuer Draft</button>`;
+}
+function render(){ renderSetup(); renderBans(); renderSlots(); recordDraft(); renderMain(); save() }
+function toast(t){const el=document.createElement("div");el.className="toast";el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
+function setPick(n){ const cs=curSlot(); if(cs<0) return; S.picks[cs]=n; SEARCH=""; MORE=false; render() }
+function toggleBan(n){ const i=S.bans.findIndex(x=>x.toLowerCase()===n.toLowerCase()); if(i>=0) S.bans.splice(i,1); else if(S.bans.length<6) S.bans.push(n); else toast("Höchstens 6 Bans"); render() }
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
+  if(d.pos){S.pos=+d.pos;render();return}
+  if(d.rank){RANK=d.rank;store.set("rank",RANK);render();return}
+  if(d.acct!=null){ACCT=d.acct||null;store.set("acct",ACCT);render();return}
+  if(d.ban){toggleBan(d.ban);return}
+  if(d.tban){SEARCH="";toggleBan(d.tban);return}
+  if(d.tpick){setPick(d.tpick);return}
+  if(d.take){setPick(d.take);return}
+  if(d.clear!=null){S.picks[+d.clear]=null;render();return}
+  if(t.id==="more"){MORE=!MORE;renderMain();return}
+  if(t.id==="banmode"){BANMODE=!BANMODE;SEARCH="";render();return}
+  if(d.res){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.res=h.res===d.res?null:d.res;store.set("hist",HIST);renderDone()} return}
+  if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;BANMODE=false;SEARCH="";MORE=false;render();scrollTo({top:0});return}
+});
+$("mapsel").addEventListener("change",e=>{S.map=e.target.value;render()});
+document.addEventListener("input",e=>{
+  if(e.target.id==="q"){SEARCH=e.target.value; const pos=e.target.selectionStart; renderMain(); const q=$("q"); q.focus(); q.setSelectionRange(pos,pos); return}
+  if(e.target.id==="qnote"){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.note=e.target.value.slice(0,500);store.set("hist",HIST)}}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="q"){e.preventDefault(); const f=document.querySelector("[data-tpick],[data-tban]"); f&&f.click()}
+});
+render();
+
+$("app-ver").textContent=`App-Version ${fmtVer(APP_VERSION)}.`;
+if(navigator.onLine!==false) fetch("sw.js?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
+  const m=/const VERSION = "draft-coach-(\d+)"/.exec(t||""); if(!m||m[1]<=APP_VERSION) return;
+  $("app-ver").innerHTML=`App-Version ${fmtVer(APP_VERSION)} · <b>Neue Version ${fmtVer(m[1])}</b> – <a href="#" id="app-reload">jetzt laden</a>.`;
+  $("app-reload").addEventListener("click",ev=>{ev.preventDefault();location.reload()});
+}).catch(()=>{});
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
