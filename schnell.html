@@ -79,7 +79,10 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .bchip small{font-weight:500;color:var(--muted)}
 .bchip.on{background:#3a1d2a;border-color:#7a2c40;color:#ffb3bf}
 .bchip.on small{color:#ffb3bf}
-.bchip.keep{border-style:dashed;cursor:default}
+.bchip.keep{border-style:dashed}
+.bsearch{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bsearch input{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;width:170px}
+#bres{display:flex;gap:6px;flex-wrap:wrap}
 
 /* Draft-Leiste */
 .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
@@ -176,7 +179,7 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px
   </header>
 
   <section class="setup" aria-label="Map und Position">
-    <div class="mapsel"><img id="mapimg" alt=""><div><b id="mapname"></b><div class="mt" id="maptr"></div></div></div>
+    <div class="mapsel"><img id="mapimg" alt=""><div><b id="mapname"></b> <button class="chip" id="mapchg" type="button"></button><div class="mt" id="maptr"></div></div></div>
     <div class="grp" id="pos" aria-label="Deine Pick-Position"></div>
     <span class="sp"></span>
     <div class="grp" id="rank"></div>
@@ -211,13 +214,16 @@ const ini=n=>n.replace(/[^A-Za-z0-9]/g,"").slice(0,2);
 // Brawler-Bild (icons/b/<name>.webp), ohne Bild die Anfangsbuchstaben
 const pic=(n,cls="")=>`<img class="${cls}" src="icons/b/${normN(n)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;ini ${cls}&quot;>${esc(ini(n))}</span>'">`;
 const lv=v=>v<.35?["gut","ok"]:v<.8?["mittel","mid"]:["schwach","bad"];
-let MORE=false, SEARCH="", BANMODE=false;
+let MORE=false, SEARCH="";
 // Erster Start: leerer Draft statt des Beispiel-Drafts der ausführlichen Ansicht
 if(!store.get(STATE_KEY,null)){S.bans=[];S.picks=[null,null,null,null,null,null];S.pos=S.pos||4}
+// Map-Raster: offen, solange der Draft noch leer ist; nach der Map-Wahl eingeklappt („Map ändern“ öffnet es wieder)
+let MAPOPEN=!S.picks.some(Boolean)&&!S.bans.length;
 
 function maps(){ return poolMaps().length?poolMaps():allMaps() }
 function renderSetup(){
   const ms=maps(); if(!ms.some(m=>m.name===S.map)) S.map=ms[0].name;
+  $("maps").hidden=!MAPOPEN; $("mapchg").textContent=MAPOPEN?"Einklappen":"Map ändern";
   $("maps").innerHTML=Object.entries(MODES).map(([k,v])=>{const l=ms.filter(m=>m.mode===k); return l.length?`<div class="mcol"><h3 class="m-${k}">${v}</h3>${l.map(m=>`<button class="mbtn" data-map="${esc(m.name)}" aria-pressed="${m.name===S.map}">${m.img?`<img src="${m.img}" alt="" loading="lazy">`:""}<span>${esc(m.name)}</span></button>`).join("")}</div>`:""}).join("");
   const m=curMap(); $("mapimg").src=m.img||""; $("mapimg").alt="Karte "+m.name; $("mapname").textContent=m.name;
   $("maptr").textContent=[MODES[m.mode],["eng","gemischt","offen"][m.open],["wenig Wände","Wände","viele Wände"][m.walls],["keine Büsche","Büsche","viele Büsche"][m.bush]].join(" · ");
@@ -232,12 +238,16 @@ function renderBans(){
   const on=n=>S.bans.some(b=>b.toLowerCase()===n.toLowerCase());
   const extra=S.bans.filter(b=>!top.some(c=>c.n.toLowerCase()===b.toLowerCase()));
   $("bans").innerHTML=`<span class="lbl">Bans</span>${started?"":`<span class="sub">optional, antippen</span>`}`+
-    (started?[]:reserve).map(b=>`<span class="bchip keep" title="Offen lassen für euren First Pick">${pic(b.name)}${esc(b.name)} <small>offen lassen</small></span>`).join("")+
+    (started?[]:reserve).map(b=>`<button class="bchip keep" data-ban="${esc(b.name)}" title="Offen lassen für euren First Pick. Antippen, falls er trotzdem gebannt wurde.">${pic(b.name)}${esc(b.name)} <small>offen lassen</small></button>`).join("")+
     top.map(c=>`<button class="bchip${on(c.n)?" on":""}" data-ban="${esc(c.n)}" ${picked.has(c.n.toLowerCase())?"disabled":""} title="${esc(c.why.join(" · "))}">${pic(c.n)}${esc(c.n)} <small>${on(c.n)?"gebannt":esc(c.why[0]||"")}</small></button>`).join("")+
     extra.map(n=>`<button class="bchip on" data-ban="${esc(n)}">${pic(n)}${esc(n)} <small>gebannt</small></button>`).join("")+
     (started&&!S.bans.length?`<span class="sub">keine</span>`:"")+
-    `<button class="chip" id="banmode" aria-pressed="${BANMODE}">${BANMODE?"Fertig mit Bannen":"Anderer Bann …"}</button>`;
+    `<span class="bsearch"><input id="bq" type="search" placeholder="Bann suchen …" autocomplete="off" aria-label="Bann suchen"><span id="bres"></span></span>`;
 }
+// Suchfeld bei den Bans: Treffer als Chips, Antippen oder Enter bannt
+function banResults(q){ q=normN(q); const el=$("bres"); if(!el) return; if(!q){el.innerHTML="";return}
+  const u=used(), list=NAMES.filter(n=>!u.has(n.toLowerCase())&&normN(n).includes(q)).sort((a,b)=>(normN(a).startsWith(q)?0:1)-(normN(b).startsWith(q)?0:1)||a.localeCompare(b)).slice(0,6);
+  el.innerHTML=list.map(n=>`<button class="bchip" data-ban="${esc(n)}">${pic(n)}${esc(n)}</button>`).join("")||`<span class="sub">kein Treffer</span>` }
 function renderSlots(){
   const cs=curSlot(), mt=myTeam();
   $("slots").innerHTML=ORDER.map((t,i)=>{const p=S.picks[i], me=S.pos===i+1, who=me?"Du":t===mt?"Team":"Gegner";
@@ -260,7 +270,7 @@ function tiles(){
   let list=NAMES.filter(n=>!u.has(n.toLowerCase()));
   if(q) list=list.filter(n=>normN(n).includes(q)).sort((a,b)=>(normN(a).startsWith(q)?0:1)-(normN(b).startsWith(q)?0:1)||a.localeCompare(b));
   else list=list.sort((a,b)=>enemyPr(map,b)-enemyPr(map,a)).slice(0,MORE?200:12);
-  const tg=BANMODE?"tban":"tpick";
+  const tg="tpick";
   return `<div class="grid${MORE&&!q?" small":""}">${list.map(n=>`<button class="tile" data-${tg}="${esc(n)}">${pic(n)}<span class="nm">${esc(n)}</span>${map.st?`<span class="pr">${pct(enemyPr(map,n))}</span>`:""}</button>`).join("")||`<span class="sub">Kein Brawler gefunden.</span>`}</div>
     <div class="search"><input id="q" type="search" placeholder="Anderer Brawler: 2 Buchstaben tippen …" value="${esc(SEARCH)}" autocomplete="off" aria-label="Brawler suchen">${q?"":`<button class="btn" id="more">${MORE?"Weniger":"Alle Brawler"}</button>`}</div>`;
 }
@@ -275,9 +285,7 @@ function renderMain(){
   if(cs<0){ renderDone(); return }
   const team=ORDER[cs], mine=team===mt;
   const myNames=S.picks.filter((p,i)=>p&&ORDER[i]===mt);
-  if(BANMODE){
-    L.innerHTML=`<div class="status">Bann eintragen<small>antippen fügt den Bann hinzu</small></div>`+tiles();
-  } else if(!mine){
+  if(!mine){
     L.innerHTML=`<div class="status en">Gegner pickt · Pick ${cs+1}<small>häufigste Picks auf dieser Map, 1 Tipp trägt ein</small></div>`+tiles();
   } else {
     const {all}=suggest(cs,S.picks), me=S.pos===cs+1;
@@ -333,26 +341,27 @@ function toggleBan(n){ const i=S.bans.findIndex(x=>x.toLowerCase()===n.toLowerCa
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
-  if(d.map){S.map=d.map;render();return}
+  if(d.map){S.map=d.map;MAPOPEN=false;render();return}
+  if(t.id==="mapchg"){MAPOPEN=!MAPOPEN;renderSetup();return}
   if(d.pos){S.pos=+d.pos;render();return}
   if(d.rank){RANK=d.rank;store.set("rank",RANK);render();return}
   if(d.acct!=null){ACCT=d.acct||null;store.set("acct",ACCT);render();return}
-  if(d.ban){toggleBan(d.ban);return}
-  if(d.tban){SEARCH="";toggleBan(d.tban);return}
+  if(d.ban){const fromSearch=!!t.closest("#bres"); toggleBan(d.ban); if(fromSearch){const b=$("bq"); b&&b.focus()} return}
   if(d.tpick){setPick(d.tpick);return}
   if(d.take){setPick(d.take);return}
   if(d.clear!=null){S.picks[+d.clear]=null;render();return}
   if(t.id==="more"){MORE=!MORE;renderMain();return}
-  if(t.id==="banmode"){BANMODE=!BANMODE;SEARCH="";render();return}
   if(d.res){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.res=h.res===d.res?null:d.res;store.set("hist",HIST);renderDone()} return}
-  if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;BANMODE=false;SEARCH="";MORE=false;render();scrollTo({top:0});return}
+  if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;SEARCH="";MORE=false;MAPOPEN=true;render();scrollTo({top:0});return}
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){SEARCH=e.target.value; const pos=e.target.selectionStart; renderMain(); const q=$("q"); q.focus(); q.setSelectionRange(pos,pos); return}
+  if(e.target.id==="bq"){banResults(e.target.value);return}
   if(e.target.id==="qnote"){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.note=e.target.value.slice(0,500);store.set("hist",HIST)}}
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&e.target.id==="q"){e.preventDefault(); const f=document.querySelector("[data-tpick],[data-tban]"); f&&f.click()}
+  if(e.key==="Enter"&&e.target.id==="q"){e.preventDefault(); const f=document.querySelector("[data-tpick]"); f&&f.click()}
+  if(e.key==="Enter"&&e.target.id==="bq"){e.preventDefault(); const f=document.querySelector("#bres [data-ban]"); f&&f.click()}
 });
 render();
 
