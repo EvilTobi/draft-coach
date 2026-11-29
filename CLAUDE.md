@@ -167,6 +167,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   außer `TIGHTMAP` (open = 0 oder Sneaky Fields) + El Primo als Last Pick + Gegner ohne weiteren Wallbreaker. Sonst Konter-Wert ≤ 0,
   auf nicht engen Maps ≤ −1 („füttert Vince“); `hardC` El Primo→Vince = 0 außer auf `TIGHTMAP`.
   `index.html`: nur Top 6 Vorschläge, Gründe höchstens 2 Reihen (`.s .rs` max-height).
+  Ab 1200 px Breite Top 6 als 2-Spalten-Raster (`#panel .sugg`), Draft-Spalten 3fr/8fr; Position im gelben Kasten mit „Dein Team: …“,
+  eigene Team-Felder blau (`own`), Gegner rot (`opp`) – wie im Schnellmodus (Nutzer 29.11.: Optik beider Seiten gleich halten).
 - Nutzer 29.11. abends: 8-Bit in Heist nie „Map-Aufbau ungünstig“ (Map-Aufbau-Wert ≥ 0, „auf allen Heist-Maps solide bis gut“).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
