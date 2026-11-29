@@ -132,7 +132,9 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Konter ×1,5, wer nicht absichert und nichts stoppt −8 („keine Assassinen-Abwehr“). Griff +1,5 gegen Range-1-Gegner („öffnet die Map“).
   Nita −2 bei bush < 2 ohne Gegner-Tank. Gegner hat Gigi: `MULTI_PROJ` außer Griff −2,5 („füttert Gigi“, Amber inkl.; Daten: Griff +3,9 %).
   Out in the Open bush = 2. `SCOUTS` (Squeak, Gene, Bo, Tara) +1,5 auf bush-2-Maps, wenn im Team noch kein Scout.
-  Amber in `ANTI_ASSASSIN` (Gadget Dancing Flames).
+  Amber NICHT in `ANTI_ASSASSIN` (Nutzer: Gadget hilft, ist aber kein Konter). `NO_COUNTER` Melodie: Vince (Nutzer, gegen Daten +8,6 %).
+  Pick 5, Team anfällig: wer das Team absichert (A < 0,75), +3 + (Map-Winrate − 50 %) × 40 (0,5–4; Legendary halb/halb; ohne Daten +0,5),
+  „Assassinen-Abwehr“; „stoppt“/Abwehr-Bonus halb bei Map-Pickrate < 1,5 %.
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken
