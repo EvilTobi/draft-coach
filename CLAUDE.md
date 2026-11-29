@@ -172,6 +172,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Kopf: „App teilen“/„Schnellmodus“ rechts über dem Hinweis-Kasten (`.hdr-r`).
   Map-Auswahl (Nutzer 29.11.): 6 Spalten je Modus (`.mcol`, große Modus-Überschrift), Bilder 52 px wie vorher, keine Modus-Filter;
   nach der Wahl eingeklappt (`MAPOPEN`, `#mapsel` mit „Map ändern“), „Neuer Draft“ öffnet wieder.
+  Idee zurückgestellt (Nutzer 29.11.: „im Hinterkopf behalten“): doppelten Map-Kasten im Abschnitt Draft (`#mapview`) entfernen,
+  Top-Picks-Zeile in `#mapsel` verschieben, Zoom aufs kleine Bild (spart ~200 px).
   Ab 1200 px Breite Top 6 als 2-Spalten-Raster (`#panel .sugg`), Draft-Spalten 3fr/8fr; Position im gelben Kasten mit „Dein Team: …“,
   eigene Team-Felder blau (`own`), Gegner rot (`opp`) – wie im Schnellmodus (Nutzer 29.11.: Optik beider Seiten gleich halten).
 - Nutzer 29.11. abends: 8-Bit in Heist nie „Map-Aufbau ungünstig“ (Map-Aufbau-Wert ≥ 0, „auf allen Heist-Maps solide bis gut“).
