@@ -89,6 +89,15 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .bsearch{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bsearch input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;width:170px}
 #bres{display:flex;gap:6px;flex-wrap:wrap}
+/* Bann-Phase: Bans im Fokus, 2 Reihen Vorschläge */
+.bans.focus{flex-direction:column;align-items:stretch;border:2px solid var(--accent);background:#2a2640;padding:10px 12px;gap:10px}
+.bans.focus .bhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bans.focus .lbl{font-family:var(--f-display);font-weight:400;font-size:23px;color:var(--accent);margin-right:6px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-template-rows:repeat(2,auto);grid-auto-rows:0;row-gap:8px;column-gap:8px;overflow:hidden}
+.bgrid .bchip{border-radius:12px;min-height:52px;font-size:17px;padding:4px 10px 4px 4px;min-width:0}
+.bgrid .bchip img,.bgrid .bchip .ini{width:42px;height:42px;border-radius:10px;flex:none}
+.bgrid .bchip .bt{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.2}
+.bgrid .bchip small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Draft-Leiste */
 .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
@@ -147,6 +156,14 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .sg.mini{padding:6px 8px;gap:10px}
 .sg.mini img,.sg.mini .ini{width:46px;height:46px}
 .sg.mini .nm{font-size:19px}
+/* Vorschau rechts: kleiner und flach, damit sie nicht wie ein Knopf wirkt */
+#right .sg{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:3px 2px 5px;gap:8px;cursor:default}
+#right .sg:last-of-type{border-bottom:0}
+#right .sg img,#right .sg .ini{width:34px;height:34px;border-radius:8px}
+#right .sg .rk{font-size:16px;color:var(--muted);width:16px}
+#right .sg .nm{font-size:16px;font-weight:700}#right .sg .nm small{font-size:13px}
+#right .sg .rs{font-size:14px;gap:0 8px}
+#right .status{font-size:17px!important;color:var(--muted)}
 details summary{cursor:pointer;color:var(--muted);font-size:15px}
 
 .check{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -250,16 +267,22 @@ function renderSetup(){
 }
 function renderBans(){
   const map=curMap(), {reserve,cands}=banPlan(map), picked=new Set(S.picks.filter(Boolean).map(n=>n.toLowerCase()));
-  const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,5); // nach dem ersten Pick nur noch die gebannten zeigen
+  const B=$("bans"), cols=Math.max(2,Math.floor(((B.clientWidth||1200)-28+8)/218)); // 2 volle Reihen Bann-Vorschläge
+  const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,cols*2); // nach dem ersten Pick nur noch die gebannten zeigen
   if(!S.bans.length&&!S.picks.some(Boolean)) S.liveBans=cands.slice(0,5).map(c=>c.n);
   const on=n=>S.bans.some(b=>b.toLowerCase()===n.toLowerCase());
   const extra=S.bans.filter(b=>!top.some(c=>c.n.toLowerCase()===b.toLowerCase()));
-  $("bans").innerHTML=`<span class="lbl">Bans</span>${started?"":`<span class="sub">optional, antippen</span>`}`+
-    (started?[]:reserve).map(b=>`<button class="bchip keep" data-ban="${esc(b.name)}" title="Offen lassen für euren First Pick. Antippen, falls er trotzdem gebannt wurde.">${pic(b.name)}${esc(b.name)} <small>offen lassen</small></button>`).join("")+
-    top.map(c=>`<button class="bchip${on(c.n)?" on":""}" data-ban="${esc(c.n)}" ${picked.has(c.n.toLowerCase())?"disabled":""} title="${esc(c.why.join(" · "))}">${pic(c.n)}${esc(c.n)} <small>${on(c.n)?"gebannt":esc(c.why[0]||"")}</small></button>`).join("")+
-    extra.map(n=>`<button class="bchip on" data-ban="${esc(n)}">${pic(n)}${esc(n)} <small>gebannt</small></button>`).join("")+
-    (started&&!S.bans.length?`<span class="sub">keine</span>`:"")+
-    `<span class="bsearch"><input id="bq" type="search" placeholder="Bann suchen …" autocomplete="off" aria-label="Bann suchen"><span id="bres"></span></span>`;
+  const search=`<span class="bsearch"><input id="bq" type="search" placeholder="Bann suchen …" autocomplete="off" aria-label="Bann suchen"><span id="bres"></span></span>`;
+  const exChips=extra.map(n=>`<button class="bchip on" data-ban="${esc(n)}">${pic(n)}${esc(n)} <small>gebannt</small></button>`).join("");
+  B.classList.toggle("focus",!started);
+  if(!started){ // Bann-Phase: Kopfzeile (offen lassen, Suche) + 2 Reihen Vorschläge
+    B.innerHTML=`<div class="bhead"><span class="lbl">Bans</span>`+
+      reserve.map(b=>`<button class="bchip keep" data-ban="${esc(b.name)}" title="Offen lassen für euren First Pick. Antippen, falls er trotzdem gebannt wurde.">${pic(b.name)}${esc(b.name)} <small>offen lassen</small></button>`).join("")+
+      exChips+search+`</div><div class="bgrid">`+
+      top.map(c=>`<button class="bchip${on(c.n)?" on":""}" data-ban="${esc(c.n)}" title="${esc(c.why.join(" · "))}">${pic(c.n)}<span class="bt">${esc(c.n)}<small>${on(c.n)?"gebannt":esc(c.why[0]||"")}</small></span></button>`).join("")+`</div>`;
+    return;
+  }
+  B.innerHTML=`<span class="lbl">Bans</span>`+exChips+(S.bans.length?"":`<span class="sub">keine</span>`)+search;
 }
 // Suchfeld bei den Bans: Treffer als Chips, Antippen oder Enter bannt
 function banResults(q){ q=normN(q); const el=$("bres"); if(!el) return; if(!q){el.innerHTML="";return}
@@ -328,7 +351,7 @@ function renderMain(){
   } else if(mine&&cs+1<6&&ORDER[cs+1]===mt){
     const {all:a0}=suggest(cs,S.picks), pk=S.picks.slice(); pk[cs]=a0[0].name;
     const {all}=suggest(cs+1,pk);
-    rh=`<div class="status" style="font-size:18px">Pick ${cs+2}${S.pos===cs+2?" (du)":" (Teammate)"}<small>falls Pick ${cs+1} = ${esc(a0[0].name)}</small></div>`+all.slice(0,5).map((x,i)=>card(x,i,true,true)).join("");
+    rh=`<div class="status" style="font-size:18px">Vorschau Pick ${cs+2}${S.pos===cs+2?" (du)":" (Teammate)"}<small>falls Pick ${cs+1} = ${esc(a0[0].name)}</small></div>`+all.slice(0,5).map((x,i)=>card(x,i,true,true)).join("");
   } else if(mine){
     rh=`<div class="status" style="font-size:18px">Danach pickt der Gegner</div><div class="sub">Gegner-Picks einfach links antippen.</div>`;
   } else {
@@ -351,6 +374,7 @@ function renderDone(){
     <label><span class="sub">Notiz (landet im Export der ausführlichen Ansicht)</span><textarea id="qnote" rows="3" maxlength="500" placeholder="z. B. Mortis kam zu leicht an unsere Sniper ran">${esc(h&&h.note||"")}</textarea></label>
     <button class="btn y" id="reset">Neuer Draft</button>`;
 }
+let RZ=0; addEventListener("resize",()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(!S.picks.some(Boolean)) renderBans()},150)});
 function render(){ renderSetup(); renderBans(); renderSlots(); recordDraft(); renderMain(); save() }
 function toast(t){const el=document.createElement("div");el.className="toast";el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
 function setPick(n){ const cs=curSlot(); if(cs<0) return; S.picks[cs]=n; SEARCH=""; MORE=false; render() }
