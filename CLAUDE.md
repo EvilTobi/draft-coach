@@ -125,6 +125,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Hot Potato `MAP_BONUS` Rico/Colt +3 („Safe-Schaden“; Nutzer: Lou dort als First Pick leicht zu kontern). Top-Picks je Map (`mapPower`):
   Winrate-Anteil × n/(n+300), damit kleine Stichproben nicht reinrutschen (El Primo Hot Potato: 60 Spiele, 70 %).
   `PLAY_TIPS` Brock>Mortis (Daten: Mortis +2,5 %, deshalb kein Konter); `teamHint` Sirius: erst Schatten sammeln.
+- Nutzer 29.11.: Heist (`mapFit`): Map-Winrate ×15 statt ×10, Top-Pick-Bonus halb, `dps` ≥ 3 und Map-Winrate ≥ 50 % → +1 („viel Schaden“).
+  Mr. P in Hot Zone −1 („Zu wenig dps“). Vision-Gear-Tipp auch in Brawl Ball bei bush ≥ 1.
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken
   (`aNote`, nur Brawler ab 3,5 % Pickrate). Vision-Gear-Tipp bei bush = 2 (Dry Season auf bush 1 gesetzt, Nutzer: wenig Büsche).
   Ring of Fire = offen, wenig Wände, viele Büsche außen (Nutzer). Cosmo `MAP_BONUS` Ring of Fire +6 (Nutzer; Daten: 48 % Map-Winrate, verliert gegen Mortis/Edgar/Mandy). Weich: Bo>Amber, Mr. P>Chester;

@@ -447,7 +447,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611281552"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291303"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -566,7 +566,7 @@ function teamHint(mine,en,map){
     ball:"Brawl Ball: erst Gegner ausschalten, dann mit dem Ball nach vorne. Ball nicht ohne Super ins Leere spielen.",
     hz:"Hot Zone: zu dritt in der Zone, nicht einzeln reinlaufen."}[map.mode];
   if(mb.some(b=>b.name==="Lou")&&mb.some(b=>b.name==="Berry")) out.push("Lou und Berry: mit Lous Super und Berrys Angriff den Gegnern die Wege abschneiden.");
-  if(map.bush===2) out.push("Viele Büsche: Vision-Gear ausrüsten und die Mitte kontrollieren.");
+  if(map.bush===2||(map.mode==="ball"&&map.bush>=1)) out.push("Büsche: Vision-Gear ausrüsten und die Mitte kontrollieren.");
   if(mode) out.push(mode);
   out.push(p>=.55?"Ihr habt den besseren Draft: Druck machen und Vorteile direkt ausspielen.":p<=.45?"Die Gegner haben den stärkeren Draft: sicher spielen, zusammenbleiben und auf ihre Fehler warten.":"Ausgeglichener Draft: Zusammenspiel und die ersten Duelle entscheiden.");
   return out.slice(0,5);
@@ -704,15 +704,21 @@ function mapFit(b,map,enemy){ // enemy: Bewertung als Gegner-Pick (Banns, Gegner
   if(t>=1) why.push(["+", map.open===2?"offene Map":map.walls===2?"viele Wände":"Map-Aufbau passt"]);
   if(t<=-1) why.push(["-", map.open===2?"zu offen":"Map-Aufbau ungünstig"]);
   const i=map.picks.findIndex(p=>p.toLowerCase()===b.name.toLowerCase());
-  if(i>=0){s+=3-i*.25; why.unshift(["+","Top-Pick #"+(i+1)])}
+  // Nutzer 29.11.: in Heist zählt die Winrate mehr als die Beliebtheit (Top-Pick halb, Winrate ×1,5)
+  const hs=map.mode==="heist";
+  if(i>=0){s+=(3-i*.25)*(hs?.5:1); why.unshift(["+","Top-Pick #"+(i+1)])}
   const mb=(MAP_BONUS[map.name]||{})[b.name]; if(mb){s+=mb[0]; why.unshift(["+",mb[1]])}
   const r0=map.st&&map.st[b.name], l=legS(map,b.name);
   // Rang Legendary: Map-Winrate 50/50 aus Masters+ und Legendary (ab 300 Legendary-Spielen);
   // bei kleiner Masters+-Stichprobe (< 300 Spiele) zählt Legendary mehr (Bull Kaboom Canyon: 88 Spiele mit 80 %)
   const wl=r0&&l&&l[2]>=300?.5+.5*Math.max(0,1-r0.n/300):0;
   const r=wl?{...r0,wr:(1-wl)*r0.wr+wl*l[1]}:r0;
-  if(r&&r.n>=40){ const d=r.wr-.5; s+=d*(map.mode==="ko"&&r.n>=500?18:10)+Math.min(1.2,Math.sqrt((r.pr||0)+(r.br||0))*1.5);
+  if(r&&r.n>=40){ const d=r.wr-.5; s+=d*(map.mode==="ko"&&r.n>=500?18:hs?15:10)+Math.min(1.2,Math.sqrt((r.pr||0)+(r.br||0))*1.5);
     if(d>=.03)why.push(["+",`Map-Winrate ${pct1(r.wr)}`]); if(d<=-.03)why.push(["-",`Map-Winrate nur ${pct1(r.wr)}`]); }
+  // Heist: viel Schaden auf den Safe zählt, aber nur mit mindestens 50 % Map-Winrate (Nutzer 29.11.: Colette, Amber statt Vince)
+  if(hs&&dps(b)>=3&&r&&r.n>=40&&r.wr>=.5){ s+=1; why.push(["+","viel Schaden"]) }
+  // Nutzer 29.11.: Mr. P macht in Hot Zone zu wenig Schaden
+  if(b.name==="Mr. P"&&map.mode==="hz"){ s-=1; why.push(["-","Zu wenig dps"]) }
   // Nutzer: Brawler, die auf der Map kaum jemand spielt (Chuck auf Triple Dribble, R-T in Brawl Ball), nicht vorschlagen
   // Rang Legendary: Gegner picken dort, was in Legendary oft gespielt wird (höhere Pickrate zählt);
   // eigener Pick: halber Abzug, wenn der Brawler in Legendary oft gespielt wird UND dort gewinnt (z. B. Bo auf Gem Fort)
@@ -1360,6 +1366,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
+ {v:"202611291303", d:"29.11.2026", t:"Heist nach Winrate, Mr. P in Hot Zone", items:["Heist: Die Map-Winrate zählt stärker, Top-Picks nur noch halb. Brawler mit viel Schaden bekommen einen Bonus, wenn sie auf der Map mindestens 50 % gewinnen.","Mr. P in Hot Zone etwas tiefer (zu wenig Schaden).","Vision-Gear-Tipp jetzt auch in Brawl Ball auf Maps mit Büschen."]},
  {v:"202611281552", d:"28.11.2026", t:"Konter gegen Assassinen, Hot Potato, Spieltipps", items:["An Pick 4 und 5, wenn die Gegner noch den Last Pick haben: Brawler, die eine wahrscheinliche Gegner-Assassine kontern, stehen weiter oben („stoppt Edgar“).","Gigi zählt nur noch als Konter, wenn Brawler mit vielen Projektilen beteiligt sind (z. B. Rico, Griff, Meg). Gegen Vince allein nicht mehr.","Edgar und Mortis zählen als Konter gegen Vince.","Hot Potato: Rico und Colt stehen als First Pick weiter oben.","Top-Picks einer Map brauchen genug Spiele. El Primo auf Hot Potato fällt raus, er hatte nur 60 Spiele.","Spieltipps: Brock gegen Mortis (beim Team bleiben, Sprung-Gadget aufheben) und Sirius (erst Schatten sammeln)."]},
  {v:"202611261220", d:"26.11.2026", t:"Rang-Schalter Legendary, neue Daten", items:["Oben gibt es den Schalter „Dein Rang: Legendary · Masters+“. Standard ist Legendary.","Bei Legendary zählt die Map-Winrate je zur Hälfte aus Masters+ und Legendary. Wenn es in Masters+ nur wenige Spiele gibt, zählt Legendary mehr.","Brawler, die in Masters+ selten sind, in Legendary aber oft gepickt werden und gewinnen (z. B. Bo auf Gem Fort, Bibi auf Sneaky Fields), bekommen nur noch den halben Abzug.","Bei Gegnern zählt, was in Legendary wirklich gepickt wird (z. B. Spike, Mico, Brock). Das betrifft vor allem die Konter-Gefahr.","Bull wird auf Kaboom Canyon nie mehr als First Pick vorgeschlagen.","Brock ist auf Hideout unter den Top 5 First Picks.","Melodie steht ab Pick 4 weiter oben, an Pick 1–3 etwas tiefer.","Statistiken neu geladen: 5,3 Mio. Spiele aus Brawl Atlas, DraftMeta bis 25.11."]},
  {v:"202611242335", d:"24.11.2026", t:"Farbige Winrate, Nani-Konter", items:["Die Winrate bei „Letzte Drafts“ ist farbig: grün über 55 %, gelb 50–55 %, rot unter 50 %.","Nani kontert Piper und Bea leicht (eigene Erfahrung, weil dazu Daten fehlen)."]},
