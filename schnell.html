@@ -54,8 +54,14 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .mapsel .mt{font-size:14px;color:var(--muted)}
 .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .grp>.sub{margin-right:2px}
-.posbtn{width:42px;height:42px;border-radius:10px;border:2px solid var(--line);background:var(--panel-2);font-weight:800}
+#pos{background:#2a2640;border:2px solid var(--accent);border-radius:12px;padding:5px 8px;gap:6px}
+#pos .plbl{font-weight:800;color:var(--accent);font-size:16px;line-height:1.15}
+#pos .plbl small{display:block;font-weight:600;color:var(--fg);font-size:14px}
+#pos.need{animation:need 1.2s ease-in-out infinite}
+@keyframes need{50%{box-shadow:0 0 0 6px #ffc83d55}}
+.posbtn{width:46px;height:46px;border-radius:10px;border:2px solid var(--line);background:var(--panel-2);font-weight:800;font-size:20px}
 .posbtn.tA{border-color:#2d5fae}.posbtn.tB{border-color:#a83446}
+.posbtn.own{background:#1d3a72;border:3px solid var(--blue)}.posbtn.opp{background:#3a1622;border-color:#a83446;color:#d9a3ad}
 .posbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .setup .sp{flex:1}
 
@@ -88,7 +94,9 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .slot{position:relative;border-radius:12px;padding:7px 8px;background:var(--panel);border:2px solid var(--line);min-height:64px;display:flex;gap:8px;align-items:center;text-align:left;min-width:0}
 .slot.tA{border-color:#2d5fae}.slot.tB{border-color:#a83446}
-.slot.now{border-color:var(--accent);box-shadow:0 0 0 3px #ffc83d33;background:#2a2640}
+.slot.own{background:#1d3a72;border:3px solid var(--blue)}.slot.own .n{color:#cfe0ff}
+.slot.opp{background:#2a1420;border-color:#a83446}
+.slot.now{border:3px solid var(--accent);box-shadow:0 0 0 4px #ffc83d44;background:#2a2640}.slot.own.now{background:#1d3a72}
 .slot img,.slot .ini{width:50px;height:50px;border-radius:10px;flex:none}
 .slot .n{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .slot>div,.slot>span:not(.ini){min-width:0}.slot .n+br{display:none}.slot .b{display:block}
@@ -131,7 +139,9 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .sg .nm small{font-weight:500;font-size:14px;color:var(--muted);margin-left:6px}
 .sg .rs{font-size:16px;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
 .p{color:var(--good)} .n{color:var(--bad)}
-.sg .take{flex:none}
+.sg[data-take]{cursor:pointer}
+.sg[data-take]:hover{border-color:var(--accent);background:#2f2a4a}
+.sg[data-take]:active{transform:scale(.99)}
 .sg.mini{padding:6px 8px;gap:10px}
 .sg.mini img,.sg.mini .ini{width:46px;height:46px}
 .sg.mini .nm{font-size:19px}
@@ -229,7 +239,9 @@ function renderSetup(){
   $("maps").innerHTML=Object.entries(MODES).map(([k,v])=>{const l=ms.filter(m=>m.mode===k); return l.length?`<div class="mcol"><h3 class="m-${k}">${v}</h3>${l.map(m=>`<button class="mbtn" data-map="${esc(m.name)}" aria-pressed="${m.name===S.map}">${m.img?`<img src="${m.img}" alt="" loading="lazy">`:""}<span>${esc(m.name)}</span></button>`).join("")}</div>`:""}).join("");
   const m=curMap(); $("mapimg").src=m.img||""; $("mapimg").alt="Karte "+m.name; $("mapname").textContent=m.name;
   $("maptr").textContent=[MODES[m.mode],["eng","gemischt","offen"][m.open],["wenig Wände","Wände","viele Wände"][m.walls],["keine Büsche","Büsche","viele Büsche"][m.bush]].join(" · ");
-  $("pos").innerHTML=`<span class="sub">Du bist</span>`+ORDER.map((t,i)=>`<button class="posbtn t${t}" data-pos="${i+1}" aria-pressed="${S.pos===i+1}" title="${i===0?"First Pick":i===5?"Last Pick":"Pick "+(i+1)} (Team ${t})">${i+1}</button>`).join("");
+  const pt=S.pos?ORDER[S.pos-1]:null, own=pt?ORDER.map((t,i)=>t===pt?i+1:0).filter(Boolean):[];
+  $("pos").classList.toggle("need",!S.pos);
+  $("pos").innerHTML=`<span class="plbl">Du bist${pt?`<small>Team: ${own.join("·")}</small>`:`<small>bitte wählen</small>`}</span>`+ORDER.map((t,i)=>`<button class="posbtn t${t}${pt?(t===pt?" own":" opp"):""}" data-pos="${i+1}" aria-pressed="${S.pos===i+1}" title="${i===0?"First Pick":i===5?"Last Pick":"Pick "+(i+1)} (Team ${t})">${i+1}</button>`).join("");
   $("rank").innerHTML=ST.leg?`<span class="sub">Rang</span>`+[["leg","Legendary"],["mp","Masters+"]].map(([k,l])=>`<button class="chip" data-rank="${k}" aria-pressed="${RANK===k}">${l}</button>`).join(""):"";
   $("acct").innerHTML=BUF?`<span class="sub">Account</span>`+[["","Maxed"]].concat(Object.entries(BUF.accounts).map(([k,a])=>[k,a.label])).map(([k,l])=>`<button class="chip" data-acct="${k}" aria-pressed="${(ACCT||"")===k}">${esc(l)}</button>`).join(""):"";
 }
@@ -253,7 +265,7 @@ function banResults(q){ q=normN(q); const el=$("bres"); if(!el) return; if(!q){e
 function renderSlots(){
   const cs=curSlot(), mt=myTeam();
   $("slots").innerHTML=ORDER.map((t,i)=>{const p=S.picks[i], me=S.pos===i+1, who=me?"Du":t===mt?"Team":"Gegner";
-    return `<button class="slot t${t}${i===cs?" now":""}${p?"":" empty"}" ${p?`data-clear="${i}" title="Antippen zum Ändern"`:"disabled"}>${p?pic(p):""}<span style="min-width:0"><span class="n">Pick ${i+1} · <span class="${me?"me":""}">${who}</span></span><br><span class="b">${p?esc(p):i===cs?"? antippen":"–"}</span></span></button>`}).join("");
+    return `<button class="slot t${t}${S.pos?(t===mt?" own":" opp"):""}${i===cs?" now":""}${p?"":" empty"}" ${p?`data-clear="${i}" title="Antippen zum Ändern"`:"disabled"}>${p?pic(p):""}<span style="min-width:0"><span class="n">Pick ${i+1} · <span class="${me?"me":""}">${who}</span></span><br><span class="b">${p?esc(p):i===cs?"? antippen":"–"}</span></span></button>`}).join("");
 }
 // Vorschläge für eine Position (wie in der ausführlichen Ansicht)
 function suggest(slot,picks){
@@ -264,7 +276,7 @@ function suggest(slot,picks){
 }
 const reasons=(x,k)=>x.why.filter(w=>w[0]!=="t").slice(0,k).map(([s,t])=>`<span class="${s==="+"?"p":"n"}">${s==="+"?"▲":"▼"} ${esc(t)}</span>`).join("");
 function card(x,i,mini,preview){
-  return `<div class="sg${i===0&&!mini?" top":""}${mini?" mini":""}"><span class="rk">${i+1}</span>${pic(x.name)}<span class="tx"><span class="nm">${esc(x.name)}<small>${CLS[x.b.cls]}${TRIAL.includes(x.name)?" · Trial":""}</small></span><span class="rs">${reasons(x,mini?2:3)}</span>${!mini?`<details><summary>Alle Gründe</summary><div class="rs">${reasons(x,20)}</div></details>`:""}</span>${preview?"":`<button class="btn${i===0?" y":""} take" data-take="${esc(x.name)}">Nehmen</button>`}</div>`;
+  return `<div class="sg${i===0&&!mini?" top":""}${mini?" mini":""}"${preview?"":` data-take="${esc(x.name)}" role="button" tabindex="0" title="Antippen: ${esc(x.name)} nehmen"`}><span class="rk">${i+1}</span>${pic(x.name)}<span class="tx"><span class="nm">${esc(x.name)}<small>${CLS[x.b.cls]}${TRIAL.includes(x.name)?" · Trial":""}</small></span><span class="rs">${reasons(x,mini?2:3)}</span>${!mini?`<details><summary>Alle Gründe</summary><div class="rs">${reasons(x,20)}</div></details>`:""}</span></div>`;
 }
 // Kachel-Raster: häufigste Picks der Map, mit Suche alle Brawler
 function tiles(){
@@ -292,7 +304,7 @@ function renderMain(){
   } else {
     const {all}=suggest(cs,S.picks), me=S.pos===cs+1;
     S.live=S.live||{}; S.live[cs]=all.slice(0,5).map(x=>[x.name,+x.s.toFixed(1)]);
-    L.innerHTML=`<div class="status my">${me?"Du bist dran":"Teammate pickt"} · Pick ${cs+1}<small>${me?"1 Tipp übernimmt":"Vorschläge für deinen Teammate"}</small></div>`+
+    L.innerHTML=`<div class="status my">${me?"Du bist dran":"Teammate pickt"} · Pick ${cs+1}<small>${me?"Brawler-Feld antippen übernimmt":"Vorschläge für deinen Teammate"}</small></div>`+
       all.slice(0,5).map((x,i)=>card(x,i,i>=3)).join("")+
       `<details><summary>Plätze 6–8</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${all.slice(5,8).map((x,i)=>card(x,i+5,true)).join("")}</div></details>`+
       `<div class="sub">Etwas anderes genommen? Unten antippen oder suchen.</div>`+tiles();
@@ -342,6 +354,7 @@ function setPick(n){ const cs=curSlot(); if(cs<0) return; S.picks[cs]=n; SEARCH=
 function toggleBan(n){ const i=S.bans.findIndex(x=>x.toLowerCase()===n.toLowerCase()); if(i>=0) S.bans.splice(i,1); else if(S.bans.length<6) S.bans.push(n); else toast("Höchstens 6 Bans"); render() }
 
 document.addEventListener("click",e=>{
+  const c=e.target.closest(".sg[data-take]"); if(c&&!e.target.closest("details")){setPick(c.dataset.take);return}
   const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
   if(d.map){S.map=d.map;MAPOPEN=false;render();return}
   if(t.id==="mapchg"){MAPOPEN=!MAPOPEN;renderSetup();return}
@@ -350,11 +363,13 @@ document.addEventListener("click",e=>{
   if(d.acct!=null){ACCT=d.acct||null;store.set("acct",ACCT);render();return}
   if(d.ban){const fromSearch=!!t.closest("#bres"); toggleBan(d.ban); if(fromSearch){const b=$("bq"); b&&b.focus()} return}
   if(d.tpick){setPick(d.tpick);return}
-  if(d.take){setPick(d.take);return}
   if(d.clear!=null){S.picks[+d.clear]=null;render();return}
   if(t.id==="more"){MORE=!MORE;renderMain();return}
   if(d.res){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.res=h.res===d.res?null:d.res;store.set("hist",HIST);renderDone()} return}
   if(t.id==="reset"||d.reset){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;SEARCH="";MORE=false;MAPOPEN=true;render();scrollTo({top:0});return}
+});
+document.addEventListener("keydown",e=>{
+  const c=e.target.closest&&e.target.closest(".sg[data-take]"); if(c&&e.target===c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setPick(c.dataset.take)}
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){SEARCH=e.target.value; const pos=e.target.selectionStart; renderMain(); const q=$("q"); q.focus(); q.setSelectionRange(pos,pos); return}
