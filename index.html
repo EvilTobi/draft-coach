@@ -101,7 +101,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .picker .chips .chip{padding:3px 10px;font-size:12.5px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .sugg{display:flex;flex-direction:column;gap:6px}
-.s{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel-2);border:1px solid transparent;border-radius:10px;padding:8px 10px;text-align:left;width:100%}
+.s{display:grid;grid-template-columns:26px 48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel-2);border:1px solid transparent;border-radius:10px;padding:8px 10px;text-align:left;width:100%}
 .s:hover{border-color:var(--accent)}
 .s .rk{font-family:var(--f-display);font-size:18px;color:var(--muted);text-align:center}
 .s:first-child .rk{color:var(--accent)}
@@ -118,7 +118,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .status.mine{color:var(--accent)}
 .reserve{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:color-mix(in srgb,var(--good) 12%,var(--panel));border:1px dashed var(--good);border-radius:10px;padding:8px 10px}
 .reserve .why{font-size:12px;font-weight:700;color:var(--good);margin-right:4px}
-.keep{font-family:var(--f-display);font-size:16px;background:var(--panel-2);border-radius:8px;padding:2px 10px}
+.keep{font-family:var(--f-display);font-size:16px;background:var(--panel-2);border-radius:8px;padding:2px 10px 2px 3px;display:inline-flex;align-items:center;gap:6px}
+/* Brawler-Bilder (icons/b, Fandom-Wiki) */
+.bp{display:block;flex:none;border-radius:8px;object-fit:cover;background:var(--panel-2)}
+.bp.ini{display:flex;align-items:center;justify-content:center;font-family:var(--f-body);font-weight:800;font-size:13px;background:#3b3666;color:var(--fg)}
+.bp-b{width:36px;height:36px}.bp-k{width:26px;height:26px;border-radius:6px}.bp-p{width:40px;height:40px}.bp-s{width:48px;height:48px;border-radius:10px}
+.bp-c{width:24px;height:24px;border-radius:50%}
+.ban .bl{display:flex;align-items:center;gap:8px;min-width:0}
+.pick .bn{display:flex;align-items:center;gap:8px;min-width:0}
+.chp{display:inline-flex;align-items:center;gap:6px;padding-left:4px}
+@media (max-width:520px){.s{grid-template-columns:22px 40px minmax(0,1fr) auto;gap:8px}.bp-s{width:40px;height:40px}.bp-b{width:32px;height:32px}}
 .ban.plan{border-color:var(--accent)}
 .pl{font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.06em}
 #ban-sub b{color:var(--fg)}
@@ -268,6 +277,8 @@ footer{font-size:12px;color:var(--muted)}
 // ---------- Rendering ----------
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Brawler-Bild (icons/b/<name>.webp, wie im Schnellmodus); ohne Bild die Anfangsbuchstaben
+const pic=(n,cls)=>`<img class="bp ${cls||""}" src="icons/b/${normN(n)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;bp ini ${cls||""}&quot;>${esc(String(n).replace(/[^A-Za-z0-9]/g,"").slice(0,2))}</span>'">`;
 
 function renderMaps(){
   $("modes").innerHTML=[["all","Alle"]].concat(Object.entries(MODES)).map(([k,v])=>`<button class="chip" data-mode="${k}" aria-pressed="${S.mode===k}">${v}</button>`).join("");
@@ -292,10 +303,10 @@ function renderBans(){
   if(!S.bans.length&&!S.picks.some(Boolean)) S.liveBans=top.slice(0,5);
   const items=top.concat(S.bans.filter(n=>!top.some(t=>t.toLowerCase()===n.toLowerCase())));
   let html="";
-  if(reserve.length) html+=`<div class="reserve"><span class="why">Offen lassen für euren First Pick</span>${reserve.map(b=>`<span class="keep">${esc(b.name)}</span>`).join("")}</div>`;
+  if(reserve.length) html+=`<div class="reserve"><span class="why">Offen lassen für euren First Pick</span>${reserve.map(b=>`<span class="keep">${pic(b.name,"bp-k")}${esc(b.name)}</span>`).join("")}</div>`;
   html+=items.map(n=>{const c=cands.find(x=>x.n.toLowerCase()===n.toLowerCase());const on=isBan(n);const plan=top.indexOf(n)>-1&&top.indexOf(n)<3;
     const w=c?(c.why[0]||CLS[get(n).cls]):"eingetragen";
-    return `<button class="ban${plan?" plan":""}" data-ban="${esc(n)}" aria-pressed="${on}" ${picked.has(n.toLowerCase())?"disabled":""}><span><b>${esc(n)}</b><span class="why">${esc(w)}</span></span>${on?'<span class="x">GEBANNT</span>':plan?'<span class="pl">PLAN</span>':""}</button>`}).join("");
+    return `<button class="ban${plan?" plan":""}" data-ban="${esc(n)}" aria-pressed="${on}" ${picked.has(n.toLowerCase())?"disabled":""}><span class="bl">${pic(n,"bp-b")}<span><b>${esc(n)}</b><span class="why">${esc(w)}</span></span></span>${on?'<span class="x">GEBANNT</span>':plan?'<span class="pl">PLAN</span>':""}</button>`}).join("");
   $("bans").innerHTML=html;
   $("ban-sub").innerHTML=`<b>${S.pos===1?"First Pick":S.pos===6?"Last Pick":"Pick "+S.pos}:</b> ${esc(intro)} Die drei Karten mit <b>PLAN</b> sind eure Team-Bans, jeder Spieler bannt einen. In der Ban-Phase siehst du nur die Bans deines Teams. Trag nach dem Reveal auch die Gegner-Bans ein. ${S.bans.length}/6 eingetragen.`;
   pickerHTML("banpicker","ban","Anderen Ban eintragen …");
@@ -310,7 +321,7 @@ function fillPicker(kind,q){
   m.sort((a,b)=>(b.toLowerCase().startsWith(q))-(a.toLowerCase().startsWith(q)));
   const el=$("pc-"+kind); if(!el)return;
   if(!q){el.innerHTML="";return}
-  let html=m.slice(0,12).map(n=>`<button class="chip" data-choose="${kind}" data-name="${esc(n)}">${esc(n)}</button>`).join("");
+  let html=m.slice(0,12).map(n=>`<button class="chip chp" data-choose="${kind}" data-name="${esc(n)}">${pic(n,"bp-c")}${esc(n)}</button>`).join("");
   if(!m.length&&q) html=`<button class="chip" data-choose="${kind}" data-name="${esc(q.replace(/\b\w/g,c=>c.toUpperCase()))}">„${esc(q)}“ als neuen Brawler übernehmen</button>`;
   el.innerHTML=html;
 }
@@ -321,7 +332,7 @@ function renderDraft(){
   $("board").innerHTML=ORDER.map((t,i)=>{
     const p=S.picks[i], me=S.pos===i+1, cur=i===cs;
     const who=t===mt?"Dein Team":"Gegner";
-    let body=p?`<div class="bn">${esc(p)}</div>`:cur?`<div class="picker" id="slotpicker"></div>`:`<div class="sub">wartet …</div>`;
+    let body=p?`<div class="bn">${pic(p,"bp-p")}<span>${esc(p)}</span></div>`:cur?`<div class="picker" id="slotpicker"></div>`:`<div class="sub">wartet …</div>`;
     return `<div class="pick t${t} ${me?"me":""} ${cur?"cur":""}"><span class="n">${i+1}</span><div style="min-width:0"><div class="who">${who}</div>${body}</div>${p?`<button class="clear" data-clear="${i}">ändern</button>`:""}</div>`;
   }).join("");
   if(cs>=0) pickerHTML("slotpicker","pick",ORDER[cs]===mt?(S.pos===cs+1?"Deinen Pick eintragen …":"Pick des Teammates …"):"Pick des Gegners eintragen …");
@@ -390,7 +401,7 @@ function renderDraft(){
     if(x.dpRel!=null) parts.push(`Siegchance ${sgn1(x.dpRel)}`);
     if(x.fp!=null) parts.push(`First-Pick-Wert ${pct(x.fp)}`);
     const stl=parts.length?`<span class="stl">${parts.join(" · ")}</span>`:"";
-    return `<button class="s" data-take="${esc(x.name)}"><span class="rk">${i+1}</span><span class="main" style="min-width:0"><span class="nm">${esc(x.name)}<span class="cls">${CLS[x.b.cls]}</span></span>${stl}<span class="rs">${rs}</span><span class="bar"><i style="width:${barW}%"></i></span></span><span class="sc">${x.s.toFixed(1)}</span></button>`}).join("")+`</div>`;
+    return `<button class="s" data-take="${esc(x.name)}"><span class="rk">${i+1}</span>${pic(x.name,"bp-s")}<span class="main" style="min-width:0"><span class="nm">${esc(x.name)}<span class="cls">${CLS[x.b.cls]}</span></span>${stl}<span class="rs">${rs}</span><span class="bar"><i style="width:${barW}%"></i></span></span><span class="sc">${x.s.toFixed(1)}</span></button>`}).join("")+`</div>`;
 }
 // ---------- Verlauf ----------
 // Export als Text zum Einfügen in den Chat: Draft, Ergebnis, Notiz und was der Coach bei jedem eigenen Pick vorschlägt
@@ -527,6 +538,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
+ {v:"202611291736", d:"29.11.2026", t:"Brawler-Bilder in der ausführlichen Ansicht", items:["Bann-Vorschläge, Draft-Plätze, Vorschläge und die Suche zeigen jetzt die Brawler-Bilder wie im Schnellmodus."]},
  {v:"202611291734", d:"29.11.2026", t:"Hot Potato: Colt tiefer, Bibi als Bann", items:["Colt bekommt auf Hot Potato nur noch einen kleinen Bonus, weil seine Winrate dort unter 50 % liegt. Emz steht an Pick 5 jetzt oft vor ihm.","Bibi wird auf Hot Potato weit oben als Bann vorgeschlagen („höchste Winrate hier“, 57–58 %)."]},
  {v:"202611291724", d:"29.11.2026", t:"Dynamike gegen Hank, Bolt nur als Last Pick, Kenji seltener", items:["Gegen Hank steht Dynamike jetzt weit oben („öffnet Wände gegen Hank“).","Bolt nur noch als eigener Last Pick und nur, wenn die Gegner weder Lou, Charlie noch Colette haben.","Last Pick: Assassinen, die auf der Map kaum gespielt werden (höchstens 3 %), stehen tiefer (z. B. Kenji auf Dry Season).","Rico verliert auf Maps mit vielen Wänden (Triple Dribble) nicht mehr Punkte für den Map-Aufbau.","Darryl an Pick 4/5 tiefer, solange Colette frei ist. Colette −1 gegen Piper, Brock, Mandy und Belle („weniger Range“).","Undermine hat jetzt viele Büsche: Vision-Gear-Tipp für die Büsche an den Seiten. Squeak auf Dry Season in den Bann-Vorschlägen („nervig hier“)."]},
  {v:"202611291703", d:"29.11.2026", t:"Schnellmodus, Konter stärker nach echten Daten", items:["Konter: Echte Duell-Daten mit vielen Spielen (ab 500) zählen 1,5-fach, das Modell dann nur halb.","Brawler mit höchstens 1,0 % Pickrate auf der Map bekommen deutlich mehr Abzug und landen nicht mehr in den Top 5 (z. B. Doug, Trunk auf Hard Rock Mine).","Neue zweite Seite „Schnellmodus“ (Knopf oben neben „App teilen“): jeder Bann und Pick mit einem Tipp auf das Brawler-Bild, Gegner-Picks als Raster der häufigsten Picks der Map, Top 3 mit „Nehmen“.","Bewertung, Bans und Tipps sind genau dieselben wie in der ausführlichen Ansicht. Fertige Drafts landen im selben Verlauf und sind im Export mit „Schnellmodus“ markiert."]},

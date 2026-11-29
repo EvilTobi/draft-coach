@@ -11,7 +11,8 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   der Map (`enemyPr`), eigene Picks Top 3 + „Nehmen“, Vorschau auf den nächsten eigenen Pick, Pick 5 neben Pick 4. Eigener Zustand
   (`rdc-qstate`, `RDC_STATE_KEY`), gleicher Verlauf `rdc-hist` (Einträge mit `q:1`, im Export „Schnellmodus“). Layout nach Entwurf vom 22.11.
 - `icons/b/<normN>.webp` – Brawler-Porträts (128 px) aus dem Fandom-Wiki (`<Name> Portrait.png`), `scripts/update_portraits.py`
-  (neue Brawler: Skript ohne `--alle` lädt nur fehlende).
+  (neue Brawler: Skript ohne `--alle` lädt nur fehlende). Auch in `index.html` (Nutzer 29.11.): `pic(n,cls)` bei Bans, Draft-Plätzen,
+  Vorschlägen und Such-Chips; ohne Bild Anfangsbuchstaben.
 - `data/stats.js` – `window.STATS`, erzeugt von `scripts/update_data.py` (nicht von Hand bearbeiten).
 - `scripts/update_data.py` – lädt alle Quellen (~15 min). Lokal: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 scripts/update_data.py`;
   optional `DRAFT_CACHE=<ordner>` als Download-Zwischenspeicher. Erhöht automatisch `VERSION` in `sw.js`.
