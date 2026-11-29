@@ -201,6 +201,9 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   plus Kommentare im Chat. Claude ruft dann selbst `ranked_log.py --seit <ältester Draft>` ab, ordnet Ergebnisse/Bans/Werte den
   Drafts zu (Map + Brawler) und wertet aus. Keine RDC-Zeilen zurück in die App, außer der Nutzer fragt danach.
 
+- Nutzer 29.11.: Schrift auf beiden Seiten größer (aus Entfernung lesbar; Fließtext 17 px, Gründe/Tags ≥ 14 px), `.wrap` max. 1480 px,
+  ausführliche Ansicht Draft-Spalten 4fr/7fr. Neue Texte nicht kleiner als 13 px. Layout auf iPhone ohne waagrechtes Scrollen prüfen.
+- Nutzer möchte Änderungen direkt live geschaltet haben (nach Tests), außer er bittet ausdrücklich um eine Vorschau.
 - Geräte: Der Nutzer spielt auf dem iPad und nutzt die App parallel NUR auf dem MacBook (Verlassen des Spiels im Draft wird bestraft).
   Verlauf/Notizen liegen also im MacBook-Browser; keine Geräte-Synchronisierung nötig. Layout auch für Desktop-Breite testen.
 
