@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291724"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291734"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -412,7 +412,7 @@ const MAP_BONUS = {"Parallel Plays":{"Juju":[2.5,"Wasser-Map"]},
   // Nutzer 25.11.: Brock gehört auf Hideout in die Top 5 der First Picks (Masters+ 61 % Pickrate, Legendary 51 % Winrate)
   "Hideout":{"Brock":[4.5,"Standard-Pick hier"]},
   // Nutzer 28.11.: auf Hot Potato lieber Rico/Colt als First Pick (Lou wird dort leicht gekontert)
-  "Hot Potato":{"Rico":[3,"Safe-Schaden"],"Colt":[3,"Safe-Schaden"]}};
+  "Hot Potato":{"Rico":[3,"Safe-Schaden"],"Colt":[1,"Safe-Schaden"]}}; // Colt nur +1: Map-Winrate unter 50 % (Nutzer 29.11. spät)
 // Brawler mit vielen Projektilen: laden Gigis Super schnell auf (Nutzer-Erfahrung)
 const SCOUTS = ["Squeak","Gene","Bo","Tara"]; // können Büsche aufdecken/absuchen (Nutzer 29.11.)
 const MULTI_PROJ = ["Amber","Griff","Meg","Gene","Colt","Rico","Tara","Shelly","Spike","8-Bit"]; // nicht Bull/Darryl: gegen die verliert Gigi im Nahkampf
@@ -824,7 +824,7 @@ function score(name,map,mates,enemies,slot,team){
 }
 // Ban-Plan je nach Position
 // Nutzer-Erfahrung: Brawler, die auf einer Map besonders nerven, im Bann höher (Squeak auf Dry Season, 29.11.)
-const BAN_BONUS = {"Dry Season":{"Squeak":[5,"nervig hier"]}};
+const BAN_BONUS = {"Dry Season":{"Squeak":[5,"nervig hier"]}, "Hot Potato":{"Bibi":[5,"höchste Winrate hier"]}}; // Bibi HP: 57 %/58 %
 function banPlan(map){
   ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1;
   const u=new Set(S.picks.filter(Boolean).concat(S.bans).map(n=>n.toLowerCase()));

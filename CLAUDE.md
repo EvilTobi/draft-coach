@@ -153,6 +153,7 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Darryl an Pick 4/5 vor Gegner-Last-Pick, Colette frei: −3 („Colette frei“). Colette gegen Piper/Brock/Mandy/Belle −1 („weniger Range“;
   Daten sagen Colette +2,6/+4,3 %, deshalb nur −1). Bolt: nur als eigener Last Pick, sonst −10 („nur als Last Pick“); auch beim Last Pick −10,
   wenn Gegner Lou, Charlie oder Colette haben. Abgelehnt: Griff als Konter gegen Chuck (Daten: Griff −4,1 %).
+  Hot Potato: `MAP_BONUS` Colt nur +1 (Map-Winrate 48 %/49 %), Rico bleibt +3. `BAN_BONUS` Hot Potato Bibi +5 („höchste Winrate hier“, 57 %/58 %).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken
