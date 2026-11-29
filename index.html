@@ -555,6 +555,8 @@ function teamHint(mine,en,map){
     out.push(`${fragile.map(n).join(" und ")} ${fragile.length>1?"bleiben":"bleibt"} nah ${guard&&!fragile.includes(guard)?`bei ${n(guard)}`:"beim Team"}, ${ass.map(n).join(" und ")} ${ass.length>1?"warten":"wartet"} auf einen Fehler.`); }
   if(tank.length){ const k=mb.find(b=>inL(TANK_KILLERS,b)||b.tags.includes("at")); if(k) out.push(`${n(k)} hält ${tank.map(n).join(" und ")} auf. Super für den Tank aufheben.`); }
   if(eb.some(e=>e.name==="Mr. P")&&mb.some(b=>inL(MRP_PREY,b))) out.push("Mr. Ps Portal sofort zerstören, sonst fangen seine Träger eure Schüsse ab.");
+  // Nutzer 29.11.: Amber gegen Assassinen mit dem Gadget Dancing Flames
+  if(mb.some(b=>b.name==="Amber")&&ass.length) out.push(`Amber: Gadget Dancing Flames gegen ${ass.map(n).join(" und ")}.`);
   // Nutzer 28.11.: Sirius ist ohne Schatten schwach, mit Schatten kommen z. B. Colette und Chester kaum gegen ihn an
   if(mb.some(b=>b.name==="Sirius")) out.push("Sirius: erst Schatten sammeln, dann angreifen. Ohne Schatten nicht nach vorne gehen.");
   const mode={ko:"Knockout: nicht als Erster sterben. Mit Vorsprung zurückziehen und die Gegner kommen lassen.",

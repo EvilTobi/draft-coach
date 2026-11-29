@@ -124,7 +124,7 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Gigi zählt in `freeCounters` nur als Konter, wenn b oder ein Teammate in `MULTI_PROJ` ist. Weich: Edgar, Mortis > Vince.
   Hot Potato `MAP_BONUS` Rico/Colt +3 („Safe-Schaden“; Nutzer: Lou dort als First Pick leicht zu kontern). Top-Picks je Map (`mapPower`):
   Winrate-Anteil × n/(n+300), damit kleine Stichproben nicht reinrutschen (El Primo Hot Potato: 60 Spiele, 70 %).
-  `PLAY_TIPS` Brock>Mortis (Daten: Mortis +2,5 %, deshalb kein Konter); `teamHint` Sirius: erst Schatten sammeln.
+  `PLAY_TIPS` Brock>Mortis (Daten: Mortis +2,5 %, deshalb kein Konter); `teamHint` Sirius: erst Schatten sammeln; Amber + Gegner-Assassine: Gadget Dancing Flames (29.11.).
 - Nutzer 29.11.: Heist (`mapFit`): Map-Winrate ×15 statt ×10, Top-Pick-Bonus halb, `dps` ≥ 3 und Map-Winrate ≥ 50 % → +1 („viel Schaden“).
   Mr. P in Hot Zone −1 („Zu wenig dps“). Vision-Gear-Tipp auch in Brawl Ball bei bush ≥ 1.
 - Nutzer 29.11. nachmittags: Mr.-P-Warnung „mehr Range“ nicht für Vince. „stoppt X“ jetzt 4 Assassinen ab Meta 6 (Fang zählt),
