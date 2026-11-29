@@ -447,7 +447,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291524"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291558"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -629,7 +629,7 @@ const SOFT_COUNTERS = {
  "Ziggy":["Lily","Kenji","Mina","Alli","Starr Nova","Kaze"], "Clancy":["Rico","Mr. P","Larry & Lawrie"], "Glowy":["Emz","8-Bit","Mr. P","Gale"],
  "Larry & Lawrie":["Mr. P","Mortis","Alli","Bolt","Starr Nova","Kaze","Kenji"], "Crow":["Poco"], "Byron":["Poco"],
  // Video Arthur Brawl Stars (17.11.), mit Daten bestätigt
- "Penny":["Berry"], "Piper":["Nani"], "Bea":["Nani"], "Amber":["Poco","Bo"], "Chester":["Mr. P"], "Melodie":["Surge"], "Shade":["Surge"], "Kenji":["Surge"], "Kaze":["Nori"], "Colt":["Nori"],
+ "Penny":["Berry"], "Piper":["Nani"], "Bea":["Nani"], "Amber":["Poco","Bo"], "Chester":["Mr. P"], "Melodie":["Surge","Vince"], "Shade":["Surge"], "Kenji":["Surge"], "Kaze":["Nori"], "Colt":["Nori"],
  // Nutzer 28.11.: Vince wird von Edgar und Mortis gekontert (Daten Edgar: +2,2 %, 8.008 Spiele), Gigi nur mit Projektil-Teammates (freeCounters)
  "Vince":["Edgar","Mortis"]};
 const SIT_COUNTERS = {
@@ -639,9 +639,7 @@ const SIT_COUNTERS = {
 // Gestrichen (Nutzer): zählen nie als Konter, auch nicht über Daten/Modell. Lola wird meist in Heist gespielt, Werfer dort selten.
 const NO_COUNTER = {"Lola":["Pearl","Piper","Mr. P","Sprout","Ziggy","Barley","Grom","Tick","Dynamike","Larry & Lawrie","Juju"],
  "Ollie":["Surge","Gale","Clancy"], "Janet":["Piper"], "Sandy":["Colette"], "Jacky":["Otis"], "Clancy":["Piper","Nani","Mandy"],
- "Glowy":["Cordelius","Dynamike"], "Larry & Lawrie":["Melodie","Buzz"],
- // Nutzer 29.11.: Vince stoppt Melodie nicht (Daten sagen +8,6 %, sind aber Team-Ergebnisse)
- "Melodie":["Vince"]};
+ "Glowy":["Cordelius","Dynamike"], "Larry & Lawrie":["Melodie","Buzz"]};
 // Wasser-Maps: Juju steht auf dem Wasser und gewinnt dann gegen Edgar (Nutzer); sonst kontert Edgar Juju hart
 const WATER_MAPS = ["Parallel Plays"]; let ONWATER=false, WALLMAP=false; // WALLMAP: Willow wirft über Wände auf Lou (Nutzer)
 const userC = (e,b) => b==="Juju"&&e==="Edgar" ? (ONWATER?0:1.6) : b==="Lou"&&e==="Willow"&&WALLMAP ? .4 : (COUNTERED_BY[b]||[]).includes(e)?1.6:(SOFT_COUNTERS[b]||[]).includes(e)?.8:(SIT_COUNTERS[b]||[]).includes(e)?.4:0;
@@ -966,8 +964,10 @@ function score(name,map,mates,enemies,slot,team){
     else if(weakA&&fa.length&&threats(tm.concat([b]),map).A<.75){ const mr=map.st&&map.st[b.name], l=legS(map,b.name);
       const wr=l&&l[2]>=300?(mr&&mr.n>=100?(mr.wr+l[1])/2:l[1]):(mr&&mr.n>=100?mr.wr:null); // ohne Daten nur kleiner Bonus
       s+=(wr==null?.5:Math.max(.5,Math.min(4,3+(wr-.5)*40)))*rare; why.push(["+","Assassinen-Abwehr"]) } }
-  // Nutzer 29.11.: Vince ist kein harter Konter gegen Melodie (NO_COUNTER), laut Daten aber klar vorn (+8,6 %): kleiner Bonus, wird ingame getestet
-  if(b.name==="Vince"&&enB.some(e=>e.name==="Melodie")){ s+=1; why.push(["+","leicht vs Melodie"]) }
+  // Nutzer 29.11. abends: auf offenen Maps gegen Gegner-Sniper sind 8-Bit (wird von Snipern gekontert) und Lou (weniger Range) schwach
+  if(map.open===2&&en.some(e=>e.cls==="M"||(e.range===3&&e.cls==="D"))){
+    if(b.name==="8-Bit"){ s-=6; why.push(["-","schwach vs Sniper"]) }
+    if(b.name==="Lou"){ s-=4; why.push(["-","weniger Range"]) } }
   // Nutzer 29.11.: Griff öffnet die Map gegen Gegner mit kurzer Reichweite (Nita, Tanks …)
   if(b.name==="Griff"){ const sr=enB.filter(e=>e.range===1); if(sr.length){ s+=1.5; why.push(["+","öffnet die Map"]) } }
   // Nita nur auf Maps mit vielen Büschen gut oder als Tank-Konter
@@ -1090,6 +1090,9 @@ function banPlan(map){
     const mf=mapFit(b,map,true).why.find(x=>x[0]==="+"); if(mf)why.push(mf[1]); else if(b.meta>=8.5)why.push("Top-Meta");
     const mr=map.st&&map.st[b.name], br=mr&&mr.n>=40?mr.br:(b.st?b.st.br:0);
     if(br){ s+=br*5; if(br>=.15) why.unshift(`Banrate ${pct(br)}`) }
+    // Nutzer 29.11.: Bann-Vorschläge stärker nach Map-Winrate (Legendary 50/50 wie mapFit), nur Brawler ab 5 % Pickrate
+    if(mr&&mr.n>=40&&enemyPr(map,b.name)>=.05){ const l=legS(map,b.name), wl=l&&l[2]>=300?.5+.5*Math.max(0,1-mr.n/300):0;
+      const wr=(1-wl)*mr.wr+wl*(l?l[1]:0), n=mr.n+(wl?300:0); s+=(wr-.5)*n/(n+300)*100; if(wr>=.53) why.unshift(`Map-Winrate ${pct1(wr)}`) }
     if(team==="B"&&inL(BLIND,b)){s+=.6;why.unshift("starker First Pick")}
     if(pos===6&&inL(BLIND,b)){s+=.4}
     reserve.forEach(r=>{ if(counter(b,r)>=1.2){s+=1.3;why.unshift("kontert "+r.name)} });
@@ -1390,6 +1393,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
+ {v:"202611291558", d:"29.11.2026", t:"Bans nach Map-Winrate, 8-Bit/Lou gegen Sniper", items:["Bann-Vorschläge richten sich stärker nach der Winrate auf der Map (Legendary halb/halb). Nur Brawler ab 5 % Pickrate, Grund „Map-Winrate x %“.","8-Bit steht auf offenen Maps gegen Gegner-Sniper deutlich tiefer („schwach vs Sniper“), Lou ebenfalls („weniger Range“).","Vince zählt jetzt als weicher Konter gegen Melodie (mit Super). Der kleine Extra-Bonus entfällt dafür."]},
  {v:"202611291524", d:"29.11.2026", t:"Vince gegen Melodie", items:["Vince bekommt einen kleinen Bonus, wenn die Gegner Melodie haben (Daten: +8,6 %). Als harter Konter zählt er weiterhin nicht."]},
  {v:"202611291519", d:"29.11.2026", t:"Assassinen-Abwehr nachgeschärft", items:["Amber zählt nicht mehr als Schutz vor Assassinen. Der Tipp zu Dancing Flames bleibt.","Vince zählt nicht als Konter gegen Melodie.","Pick 5, wenn euer Team anfällig für Assassinen ist: Brawler, die das Team absichern (z. B. Gene, Charlie), stehen höher, je nach Winrate auf der Map."]},
  {v:"202611291511", d:"29.11.2026", t:"Assassinen-Abwehr an Pick 5, neue Daten", items:["Pick 5, wenn euer Team schon anfällig für Assassinen ist: Brawler ohne Schutz dagegen stehen deutlich tiefer („keine Assassinen-Abwehr“), Konter gegen Assassinen deutlich höher. Fang zählt jetzt mit.","Amber zählt als Schutz vor Assassinen (Gadget Dancing Flames). Nach dem Draft gibt es dazu einen Hinweis.","Mr. P: keine Warnung „mehr Range“ mehr bei Vince.","Griff öffnet die Map gegen Gegner mit kurzer Reichweite. Nita nur auf Maps mit vielen Büschen oder gegen Tanks.","Gegen Gigi stehen Brawler mit vielen Projektilen tiefer (auch Amber, nicht Griff).","Out in the Open hat viele Büsche. Auf solchen Maps zählt ein Scout im Team (Squeak, Gene, Bo, Tara).","Neue Daten von Brawl Atlas (9,8 Mio. Spiele), Pro-Scrims, BrawlLab und BrawlPick. DraftMeta bleibt auf dem Stand vom 25.11. (Serverfehler)."]},
