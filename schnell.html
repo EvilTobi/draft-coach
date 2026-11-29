@@ -59,6 +59,18 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .posbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .setup .sp{flex:1}
 
+/* Map-Raster: alle Maps mit einem Klick (Spalte je Modus) */
+.maps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.mcol{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mcol h3{margin:0 0 1px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.mbtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:2px 6px 2px 2px;font-size:12.5px;font-weight:600;min-height:30px;text-align:left;min-width:0}
+.mbtn img{width:40px;height:24px;object-fit:cover;border-radius:5px;flex:none}
+.mbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mbtn:hover{border-color:var(--accent)}
+.m-gem{color:#c38bff}.m-ball{color:#7fc8ff}.m-heist{color:#ff9f5a}.m-hz{color:#ff6fa8}.m-ko{color:#ffd45a}.m-bounty{color:#5ee0c1}
+#mapname{font-size:17px}
+
 /* Bans */
 .bans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
 .bans .lbl{font-weight:700;font-size:14px}
@@ -142,9 +154,11 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px
 
 @media (max-width:900px){
   .main{grid-template-columns:1fr}
+  .maps{grid-template-columns:repeat(3,minmax(0,1fr))}
   .slots{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:520px){
+  .maps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .slot img,.slot .ini{width:36px;height:36px}
   .slot .b{font-size:13px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
@@ -162,12 +176,14 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px
   </header>
 
   <section class="setup" aria-label="Map und Position">
-    <div class="mapsel"><img id="mapimg" alt=""><div><select id="mapsel" aria-label="Map"></select><div class="mt" id="maptr"></div></div></div>
+    <div class="mapsel"><img id="mapimg" alt=""><div><b id="mapname"></b><div class="mt" id="maptr"></div></div></div>
     <div class="grp" id="pos" aria-label="Deine Pick-Position"></div>
     <span class="sp"></span>
     <div class="grp" id="rank"></div>
     <div class="grp" id="acct"></div>
   </section>
+
+  <section class="maps" id="maps" aria-label="Map wählen"></section>
 
   <section class="bans" id="bans" aria-label="Bans"></section>
 
@@ -202,8 +218,8 @@ if(!store.get(STATE_KEY,null)){S.bans=[];S.picks=[null,null,null,null,null,null]
 function maps(){ return poolMaps().length?poolMaps():allMaps() }
 function renderSetup(){
   const ms=maps(); if(!ms.some(m=>m.name===S.map)) S.map=ms[0].name;
-  $("mapsel").innerHTML=Object.entries(MODES).map(([k,v])=>{const l=ms.filter(m=>m.mode===k); return l.length?`<optgroup label="${v}">${l.map(m=>`<option${m.name===S.map?" selected":""}>${esc(m.name)}</option>`).join("")}</optgroup>`:""}).join("");
-  const m=curMap(); $("mapimg").src=m.img||""; $("mapimg").alt="Karte "+m.name;
+  $("maps").innerHTML=Object.entries(MODES).map(([k,v])=>{const l=ms.filter(m=>m.mode===k); return l.length?`<div class="mcol"><h3 class="m-${k}">${v}</h3>${l.map(m=>`<button class="mbtn" data-map="${esc(m.name)}" aria-pressed="${m.name===S.map}">${m.img?`<img src="${m.img}" alt="" loading="lazy">`:""}<span>${esc(m.name)}</span></button>`).join("")}</div>`:""}).join("");
+  const m=curMap(); $("mapimg").src=m.img||""; $("mapimg").alt="Karte "+m.name; $("mapname").textContent=m.name;
   $("maptr").textContent=[MODES[m.mode],["eng","gemischt","offen"][m.open],["wenig Wände","Wände","viele Wände"][m.walls],["keine Büsche","Büsche","viele Büsche"][m.bush]].join(" · ");
   $("pos").innerHTML=`<span class="sub">Du bist</span>`+ORDER.map((t,i)=>`<button class="posbtn t${t}" data-pos="${i+1}" aria-pressed="${S.pos===i+1}" title="${i===0?"First Pick":i===5?"Last Pick":"Pick "+(i+1)} (Team ${t})">${i+1}</button>`).join("");
   $("rank").innerHTML=ST.leg?`<span class="sub">Rang</span>`+[["leg","Legendary"],["mp","Masters+"]].map(([k,l])=>`<button class="chip" data-rank="${k}" aria-pressed="${RANK===k}">${l}</button>`).join(""):"";
@@ -235,8 +251,8 @@ function suggest(slot,picks){
   S.picks=keep; return {all,mates,enemies,team};
 }
 const reasons=(x,k)=>x.why.filter(w=>w[0]!=="t").slice(0,k).map(([s,t])=>`<span class="${s==="+"?"p":"n"}">${s==="+"?"▲":"▼"} ${esc(t)}</span>`).join("");
-function card(x,i,mini){
-  return `<div class="sg${i===0&&!mini?" top":""}${mini?" mini":""}"><span class="rk">${i+1}</span>${pic(x.name)}<span class="tx"><span class="nm">${esc(x.name)}<small>${CLS[x.b.cls]}${TRIAL.includes(x.name)?" · Trial":""}</small></span><span class="rs">${reasons(x,mini?2:3)}</span>${!mini?`<details><summary>Alle Gründe</summary><div class="rs">${reasons(x,20)}</div></details>`:""}</span>${mini?"":`<button class="btn${i===0?" y":""} take" data-take="${esc(x.name)}">Nehmen</button>`}</div>`;
+function card(x,i,mini,preview){
+  return `<div class="sg${i===0&&!mini?" top":""}${mini?" mini":""}"><span class="rk">${i+1}</span>${pic(x.name)}<span class="tx"><span class="nm">${esc(x.name)}<small>${CLS[x.b.cls]}${TRIAL.includes(x.name)?" · Trial":""}</small></span><span class="rs">${reasons(x,mini?2:3)}</span>${!mini?`<details><summary>Alle Gründe</summary><div class="rs">${reasons(x,20)}</div></details>`:""}</span>${preview?"":`<button class="btn${i===0?" y":""} take" data-take="${esc(x.name)}">Nehmen</button>`}</div>`;
 }
 // Kachel-Raster: häufigste Picks der Map, mit Suche alle Brawler
 function tiles(){
@@ -267,8 +283,8 @@ function renderMain(){
     const {all}=suggest(cs,S.picks), me=S.pos===cs+1;
     S.live=S.live||{}; S.live[cs]=all.slice(0,5).map(x=>[x.name,+x.s.toFixed(1)]);
     L.innerHTML=`<div class="status my">${me?"Du bist dran":"Teammate pickt"} · Pick ${cs+1}<small>${me?"1 Tipp übernimmt":"Vorschläge für deinen Teammate"}</small></div>`+
-      all.slice(0,3).map((x,i)=>card(x,i)).join("")+
-      `<details><summary>Plätze 4–8</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${all.slice(3,8).map((x,i)=>card(x,i+3)).join("")}</div></details>`+
+      all.slice(0,5).map((x,i)=>card(x,i,i>=3)).join("")+
+      `<details><summary>Plätze 6–8</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${all.slice(5,8).map((x,i)=>card(x,i+5,true)).join("")}</div></details>`+
       `<div class="sub">Etwas anderes genommen? Unten antippen oder suchen.</div>`+tiles();
     // Hinweise wie in der ausführlichen Ansicht
     const plan=slotPlan(cs,team), notes=[];
@@ -283,11 +299,11 @@ function renderMain(){
   const nextOwn=ORDER.findIndex((t,i)=>i>cs&&t===mt&&!S.picks[i]);
   if(!mine&&nextOwn>=0){
     const {all}=suggest(nextOwn,S.picks);
-    rh=`<div class="status" style="font-size:18px">Vorschau Pick ${nextOwn+1}${S.pos===nextOwn+1?" (du)":""}<small>ändert sich mit jedem Gegner-Pick</small></div>`+all.slice(0,3).map((x,i)=>card(x,i,true)).join("");
+    rh=`<div class="status" style="font-size:18px">Vorschau Pick ${nextOwn+1}${S.pos===nextOwn+1?" (du)":""}<small>ändert sich mit jedem Gegner-Pick</small></div>`+all.slice(0,5).map((x,i)=>card(x,i,true,true)).join("");
   } else if(mine&&cs+1<6&&ORDER[cs+1]===mt){
     const {all:a0}=suggest(cs,S.picks), pk=S.picks.slice(); pk[cs]=a0[0].name;
     const {all}=suggest(cs+1,pk);
-    rh=`<div class="status" style="font-size:18px">Pick ${cs+2}${S.pos===cs+2?" (du)":" (Teammate)"}<small>falls Pick ${cs+1} = ${esc(a0[0].name)}</small></div>`+all.slice(0,2).map((x,i)=>card(x,i,true)).join("");
+    rh=`<div class="status" style="font-size:18px">Pick ${cs+2}${S.pos===cs+2?" (du)":" (Teammate)"}<small>falls Pick ${cs+1} = ${esc(a0[0].name)}</small></div>`+all.slice(0,5).map((x,i)=>card(x,i,true,true)).join("");
   } else if(mine){
     rh=`<div class="status" style="font-size:18px">Danach pickt der Gegner</div><div class="sub">Gegner-Picks einfach links antippen.</div>`;
   } else {
@@ -317,6 +333,7 @@ function toggleBan(n){ const i=S.bans.findIndex(x=>x.toLowerCase()===n.toLowerCa
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
+  if(d.map){S.map=d.map;render();return}
   if(d.pos){S.pos=+d.pos;render();return}
   if(d.rank){RANK=d.rank;store.set("rank",RANK);render();return}
   if(d.acct!=null){ACCT=d.acct||null;store.set("acct",ACCT);render();return}
@@ -330,7 +347,6 @@ document.addEventListener("click",e=>{
   if(d.res){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.res=h.res===d.res?null:d.res;store.set("hist",HIST);renderDone()} return}
   if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;BANMODE=false;SEARCH="";MORE=false;render();scrollTo({top:0});return}
 });
-$("mapsel").addEventListener("change",e=>{S.map=e.target.value;render()});
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){SEARCH=e.target.value; const pos=e.target.selectionStart; renderMain(); const q=$("q"); q.focus(); q.setSelectionRange(pos,pos); return}
   if(e.target.id==="qnote"){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.note=e.target.value.slice(0,500);store.set("hist",HIST)}}
