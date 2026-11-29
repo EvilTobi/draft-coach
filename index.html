@@ -41,7 +41,8 @@ h1 span{color:var(--accent)}
 h2{font-size:25px;display:flex;align-items:center;gap:10px}
 .step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:19px;flex:none}
 .sub{color:var(--muted);font-size:15px}
-.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 16px;border-radius:10px;z-index:20}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
 .note{font-size:14.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:680px}
@@ -204,11 +205,13 @@ footer{font-size:14px;color:var(--muted)}
     <div>
       <h1>Ranked <span>Draft</span> Coach</h1>
       <div class="sub">Map wählen · Position wählen · bannen · picken</div>
-      <div class="share" style="margin-top:10px"><button class="btn" id="share" type="button" style="white-space:nowrap">App teilen</button><a class="btn" href="schnell.html" style="white-space:nowrap;text-decoration:none">Schnellmodus (Test)</a><span class="sub" id="install-hint"></span></div>
       <div class="acts" id="acct" style="margin-top:10px"></div>
       <div class="acts" id="rank" style="margin-top:6px"></div>
     </div>
+    <div class="hdr-r">
+      <div class="share"><button class="btn" id="share" type="button" style="white-space:nowrap">App teilen</button><a class="btn" href="schnell.html" style="white-space:nowrap;text-decoration:none">Schnellmodus (Test)</a><span class="sub" id="install-hint"></span></div>
     <div class="note"><b>Ranked Season 51 · seit 19.11.2026.</b> Map-Pool und Trial-Brawler (Frank, Mico, Spike, Bonnie, Max, Amber) laut Brawl Stars Fandom-Wiki. Statistiken: <b>Pro 40 % · Masters III 35 % · Masters I+II 25 %</b> aus DraftMeta, Brawl Atlas, Corestats, BrawlLab und BrawlPick. Rang „Legendary“: zusätzlich Pick- und Winrates aus Legendary (DraftMeta). <span id="data-stand"></span> <span id="app-ver"></span></div>
+    </div>
   </header>
 
   <section id="s-map">
@@ -398,7 +401,8 @@ function renderDraft(){
   const lobbyNote=team===mt&&cs===3&&ORDER[4]===team&&plan.later>0&&!S.picks.some((p,i)=>p&&ORDER[i]===team&&lobby(get(p)))&&list.slice(0,5).some(x=>isThrower(x.b))
     ?`<div class="focus">Pick 4 und 5 absprechen: höchstens einer von euch nimmt einen Werfer, die Gegner haben noch den Last Pick.</div>`:"";
   const lastNote=keepLast?`<div class="focus">Tipp: <b>${esc(keepLast.name)}</b> kontert die Gegner, ist aber ein Last Pick. Hebt ihn für Pick 6 auf, sonst können die Gegner an Pick 4/5 noch reagieren.</div>`:"";
-  P.innerHTML=head+(focus?`<div class="focus">${focus}</div>`:"")+lastNote+lobbyNote+waitNote+wp+check+aNote+`<div class="sugg">`+list.map((x,i)=>{
+  const earlyTips=team!==mt&&myAll.length===3?`<div class="gplan"><div class="why">So spielt ihr (vorläufig, Gegner-Pick ${cs+1} fehlt noch)</div><ul class="hint">${teamHint(myAll,enAll,map).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"";
+  P.innerHTML=head+earlyTips+(focus?`<div class="focus">${focus}</div>`:"")+lastNote+lobbyNote+waitNote+wp+check+aNote+`<div class="sugg">`+list.map((x,i)=>{
     const barW=Math.max(8,Math.round((x.s-min)/(max-min)*100));
     const rs=x.why.slice(0,5).map(([k,t])=>`<span class="tag ${k==="+"?"p":k==="t"?"t":"n"}">${k==="+"?"▲":k==="t"?"★":"▼"} ${esc(t)}</span>`).join("");
     const st=x.b.st, mr=x.mr, parts=[];
@@ -544,6 +548,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
+ {v:"202611292021", d:"29.11.2026", t:"Kompaktere Bans, Spieltipps früher", items:["Schnellmodus: Bann-Vorschläge sind flacher und es passen mehr in eine Reihe. Die Vorschau rechts hat wieder große Schrift, bleibt aber flach.","Ausführliche Ansicht: „App teilen“ und „Schnellmodus“ stehen rechts oben, die Seite beginnt dadurch weiter oben.","Sobald euer Team komplett ist, erscheinen die Spieltipps „So spielt ihr“ schon, auch wenn der letzte Gegner-Pick noch fehlt."]},
  {v:"202611292014", d:"29.11.2026", t:"Schnellmodus: Bans im Fokus, ruhigere Vorschau", items:["Vor dem ersten Pick stehen die Bans im gelben Kasten mit zwei vollen Reihen Vorschlägen (größere Bilder, Grund darunter).","Die Vorschau rechts ist kleiner und flach, damit sie nicht wie ein Knopf aussieht."]},
  {v:"202611291951", d:"29.11.2026", t:"Ausführliche Ansicht: Position, eigenes Team, Vorschläge nebeneinander", items:["Die Pick-Position steht in einem gelben Kasten, darunter „Dein Team: 1 · 4 · 5“.","Die Felder deines Teams sind blau mit dickem Rahmen, die der Gegner dunkelrot.","Auf breiten Bildschirmen stehen die Top 6 zu zweit nebeneinander, damit alle ohne Scrollen sichtbar sind."]},
  {v:"202611291948", d:"29.11.2026", t:"Schnellmodus: Position, eigenes Team, Vorschläge nebeneinander", items:["Die Auswahl „Du bist 1–6“ steht in einem gelben Kasten und zeigt, welche Picks zu deinem Team gehören (z. B. Team: 1·4·5).","Die Felder deines Teams sind blau hinterlegt, die der Gegner rot.","Statt „Nehmen“ kann man jetzt irgendwo auf das Feld eines vorgeschlagenen Brawlers tippen.","Im Schnellmodus stehen die Top 6 für eigene Picks zu zweit nebeneinander (3 Reihen), Plätze 7–9 aufklappbar.","Beide Seiten nutzen große Bildschirme voll aus (Seitenrand 18 px).","8-Bit bekommt in Heist keinen Abzug mehr für den Map-Aufbau."]},

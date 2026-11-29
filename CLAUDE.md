@@ -16,7 +16,8 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   Nutzer 29.11. abends: Position „Du bist 1–6“ im gelben Kasten mit „Team: 1·4·5“; eigene Team-Felder (Position + Draft-Leiste) blau
   hinterlegt (`own`), Gegner rot (`opp`); Vorschlags-Karten komplett anklickbar (`.sg[data-take]`, kein „Nehmen“-Knopf; „Alle Gründe“ klappt nur auf). Top 6 eigene Picks als 2-Spalten-Raster (`.sgrid`, Plätze 7–9 aufklappbar),
   Hauptbereich 1,65fr/1fr. Bann-Phase (vor Pick 1): `.bans.focus` gelber Kasten, Kopfzeile (offen lassen, gebannte, Suche),
-  darunter genau 2 volle Reihen Vorschläge (`.bgrid`, Spaltenzahl aus der Breite, kein „optional“). Vorschau rechts klein und flach (`#right .sg`). Seitenrand beider Seiten 18 px (Nutzer: 5 px zu wenig, 16 px vorher), `.wrap` max. 1920 px.
+  darunter genau 2 volle Reihen Vorschläge (`.bgrid`, Spaltenzahl aus der Breite, kein „optional“). Bann-Kacheln 52 px hoch, min. 185 px breit (`shortWhy` kürzt Gründe). Vorschau rechts flach, aber große Schrift (`#right .sg`; Nutzer: nicht kleiner machen).
+  Beide Seiten: sobald das eigene Team komplett ist und der Gegner noch pickt, „So spielt ihr (vorläufig)“ mit `teamHint` (Nutzer 29.11.). Seitenrand beider Seiten 18 px (Nutzer: 5 px zu wenig, 16 px vorher), `.wrap` max. 1920 px.
   **Nutzer: beide Seiten müssen immer dieselben Daten und Regeln haben** → Regeln nur in `core.js`, Daten nur in `data/*.js`,
   keine eigene Bewertung in `schnell.html`/`index.html`; jedes Release bringt beide Seiten auf denselben Stand (gleiche `APP_VERSION`).
 - `icons/b/<normN>.webp` – Brawler-Porträts (128 px) aus dem Fandom-Wiki (`<Name> Portrait.png`), `scripts/update_portraits.py`
@@ -168,6 +169,7 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   außer `TIGHTMAP` (open = 0 oder Sneaky Fields) + El Primo als Last Pick + Gegner ohne weiteren Wallbreaker. Sonst Konter-Wert ≤ 0,
   auf nicht engen Maps ≤ −1 („füttert Vince“); `hardC` El Primo→Vince = 0 außer auf `TIGHTMAP`.
   `index.html`: nur Top 6 Vorschläge, Gründe höchstens 2 Reihen (`.s .rs` max-height).
+  Kopf: „App teilen“/„Schnellmodus“ rechts über dem Hinweis-Kasten (`.hdr-r`).
   Ab 1200 px Breite Top 6 als 2-Spalten-Raster (`#panel .sugg`), Draft-Spalten 3fr/8fr; Position im gelben Kasten mit „Dein Team: …“,
   eigene Team-Felder blau (`own`), Gegner rot (`opp`) – wie im Schnellmodus (Nutzer 29.11.: Optik beider Seiten gleich halten).
 - Nutzer 29.11. abends: 8-Bit in Heist nie „Map-Aufbau ungünstig“ (Map-Aufbau-Wert ≥ 0, „auf allen Heist-Maps solide bis gut“).

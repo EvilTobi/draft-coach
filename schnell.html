@@ -90,11 +90,11 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .bsearch input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;width:170px}
 #bres{display:flex;gap:6px;flex-wrap:wrap}
 /* Bann-Phase: Bans im Fokus, 2 Reihen Vorschläge */
-.bans.focus{flex-direction:column;align-items:stretch;border:2px solid var(--accent);background:#2a2640;padding:10px 12px;gap:10px}
+.bans.focus{flex-direction:column;align-items:stretch;border:2px solid var(--accent);background:#2a2640;padding:8px 12px;gap:8px}
 .bans.focus .bhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bans.focus .lbl{font-family:var(--f-display);font-weight:400;font-size:23px;color:var(--accent);margin-right:6px}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-template-rows:repeat(2,auto);grid-auto-rows:0;row-gap:8px;column-gap:8px;overflow:hidden}
-.bgrid .bchip{border-radius:12px;min-height:52px;font-size:17px;padding:4px 10px 4px 4px;min-width:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));grid-template-rows:repeat(2,52px);grid-auto-rows:0;height:110px;flex:none;row-gap:6px;column-gap:6px;overflow:hidden}
+.bgrid .bchip{border-radius:12px;min-height:0;height:52px;font-size:17px;padding:4px 8px 4px 4px;min-width:0}
 .bgrid .bchip img,.bgrid .bchip .ini{width:42px;height:42px;border-radius:10px;flex:none}
 .bgrid .bchip .bt{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.2}
 .bgrid .bchip small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -159,11 +159,11 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 /* Vorschau rechts: kleiner und flach, damit sie nicht wie ein Knopf wirkt */
 #right .sg{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:3px 2px 5px;gap:8px;cursor:default}
 #right .sg:last-of-type{border-bottom:0}
-#right .sg img,#right .sg .ini{width:34px;height:34px;border-radius:8px}
-#right .sg .rk{font-size:16px;color:var(--muted);width:16px}
-#right .sg .nm{font-size:16px;font-weight:700}#right .sg .nm small{font-size:13px}
-#right .sg .rs{font-size:14px;gap:0 8px}
-#right .status{font-size:17px!important;color:var(--muted)}
+#right .sg img,#right .sg .ini{width:46px;height:46px;border-radius:10px}
+#right .sg .rk{font-size:21px;color:var(--muted);width:20px}
+#right .sg .nm{font-size:19px;font-weight:700}#right .sg .nm small{font-size:14px}
+#right .sg .rs{font-size:16px;gap:0 10px}
+#right .status{font-size:19px!important;color:var(--muted)}
 details summary{cursor:pointer;color:var(--muted);font-size:15px}
 
 .check{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -265,9 +265,10 @@ function renderSetup(){
   $("rank").innerHTML=ST.leg?`<span class="sub">Rang</span>`+[["leg","Legendary"],["mp","Masters+"]].map(([k,l])=>`<button class="chip" data-rank="${k}" aria-pressed="${RANK===k}">${l}</button>`).join(""):"";
   $("acct").innerHTML=BUF?`<span class="sub">Account</span>`+[["","Maxed"]].concat(Object.entries(BUF.accounts).map(([k,a])=>[k,a.label])).map(([k,l])=>`<button class="chip" data-acct="${k}" aria-pressed="${(ACCT||"")===k}">${esc(l)}</button>`).join(""):"";
 }
+const shortWhy=t=>t.replace("gefährlicher Last Pick","Last-Pick-Gefahr").replace("Map-Winrate","Map-WR"); // kurz für die Bann-Kacheln
 function renderBans(){
   const map=curMap(), {reserve,cands}=banPlan(map), picked=new Set(S.picks.filter(Boolean).map(n=>n.toLowerCase()));
-  const B=$("bans"), cols=Math.max(2,Math.floor(((B.clientWidth||1200)-28+8)/218)); // 2 volle Reihen Bann-Vorschläge
+  const B=$("bans"), cols=Math.max(2,Math.floor(((B.clientWidth||1200)-28+6)/191)); // 2 volle Reihen Bann-Vorschläge
   const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,cols*2); // nach dem ersten Pick nur noch die gebannten zeigen
   if(!S.bans.length&&!S.picks.some(Boolean)) S.liveBans=cands.slice(0,5).map(c=>c.n);
   const on=n=>S.bans.some(b=>b.toLowerCase()===n.toLowerCase());
@@ -279,7 +280,7 @@ function renderBans(){
     B.innerHTML=`<div class="bhead"><span class="lbl">Bans</span>`+
       reserve.map(b=>`<button class="bchip keep" data-ban="${esc(b.name)}" title="Offen lassen für euren First Pick. Antippen, falls er trotzdem gebannt wurde.">${pic(b.name)}${esc(b.name)} <small>offen lassen</small></button>`).join("")+
       exChips+search+`</div><div class="bgrid">`+
-      top.map(c=>`<button class="bchip${on(c.n)?" on":""}" data-ban="${esc(c.n)}" title="${esc(c.why.join(" · "))}">${pic(c.n)}<span class="bt">${esc(c.n)}<small>${on(c.n)?"gebannt":esc(c.why[0]||"")}</small></span></button>`).join("")+`</div>`;
+      top.map(c=>`<button class="bchip${on(c.n)?" on":""}" data-ban="${esc(c.n)}" title="${esc(c.why.join(" · "))}">${pic(c.n)}<span class="bt">${esc(c.n)}<small>${on(c.n)?"gebannt":esc(shortWhy(c.why[0]||""))}</small></span></button>`).join("")+`</div>`;
     return;
   }
   B.innerHTML=`<span class="lbl">Bans</span>`+exChips+(S.bans.length?"":`<span class="sub">keine</span>`)+search;
@@ -355,7 +356,7 @@ function renderMain(){
   } else if(mine){
     rh=`<div class="status" style="font-size:18px">Danach pickt der Gegner</div><div class="sub">Gegner-Picks einfach links antippen.</div>`;
   } else {
-    rh=`<div class="status" style="font-size:18px">Gegner hat den Last Pick</div><div class="sub">Eure Picks sind fertig. Jetzt nur noch den Gegner-Pick eintragen.</div>`;
+    rh=`<div class="status" style="font-size:18px">So spielt ihr<small>vorläufig, Gegner-Pick ${cs+1} fehlt noch</small></div><ul class="tips">${teamHint(myNames,S.picks.filter((p,i)=>p&&ORDER[i]!==mt),map).map(t=>`<li>${esc(t)}</li>`).join("")}</ul><div class="sub">Gegner-Pick links eintragen, dann kommt der Spielplan.</div>`;
   }
   const wp=MD&&S.picks.some(Boolean)?`<div class="sub">Siegchance laut Modell: <b style="color:var(--fg)">${pct(winProb(myNames,S.picks.filter((p,i)=>p&&ORDER[i]!==mt),map))}</b></div>`:"";
   R.innerHTML=rh+teamCheck(myNames)+wp;
