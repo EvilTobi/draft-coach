@@ -233,6 +233,15 @@ if AT:
     sources["atlas"] = {"season": se["season"], "games": se["games"], "from": se["first_day"], "to": se["last_day"]}
     if ATLAS_NOTE: sources["atlas"]["note"] = ATLAS_NOTE
 
+# Brawler-IDs fehlen (DraftMeta nicht erreichbar)? Dann aus der offiziellen API (gleiche Supercell-IDs, Proxy setzt den Schlüssel ein)
+if not ID2NAME:
+    try:
+        req = urllib.request.Request("https://bsproxy.royaleapi.dev/v1/brawlers", headers={"Accept": "application/json", "Authorization": "Bearer proxy-injected"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            for b in json.load(r)["items"]: ID2NAME[b["id"]] = nm(b["name"])
+        log(f"Brawler-IDs aus der Brawl-Stars-API: {len(ID2NAME)}")
+    except Exception as e:
+        log("  ! Brawler-IDs nicht verfügbar:", e)
 # ---------- BrawlLab: Matchups und Teammates (Ranked, alle Ränge) ----------
 LAB_VS = {}; LAB_SYN = {}
 ids = sorted(ID2NAME)
