@@ -160,6 +160,10 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Daten sagen Colette +2,6/+4,3 %, deshalb nur −1). Bolt: nur als eigener Last Pick, sonst −10 („nur als Last Pick“); auch beim Last Pick −10,
   wenn Gegner Lou, Charlie oder Colette haben. Abgelehnt: Griff als Konter gegen Chuck (Daten: Griff −4,1 %).
   Hot Potato: `MAP_BONUS` Colt nur +1 (Map-Winrate 48 %/49 %), Rico bleibt +3. `BAN_BONUS` Hot Potato Bibi +5 („höchste Winrate hier“, 57 %/58 %).
+- Nutzer 29.11. abends: El Primo ist kein Konter gegen Vince (Daten +5,7 %, aber auf offenen Maps machtlos, lädt Vinces Super),
+  außer `TIGHTMAP` (open = 0 oder Sneaky Fields) + El Primo als Last Pick + Gegner ohne weiteren Wallbreaker. Sonst Konter-Wert ≤ 0,
+  auf nicht engen Maps ≤ −1 („füttert Vince“); `hardC` El Primo→Vince = 0 außer auf `TIGHTMAP`.
+  `index.html`: nur Top 6 Vorschläge, Gründe höchstens 2 Reihen (`.s .rs` max-height).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken

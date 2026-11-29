@@ -108,7 +108,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .s .nm,.s .bar,.s .main{display:block}
 .s .nm{font-family:var(--f-display);font-size:18px;line-height:1.1}
 .s .cls{font-size:11px;color:var(--muted);font-family:var(--f-body);margin-left:6px}
-.s .rs{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px}
+.s .rs{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px;max-height:40px;overflow:hidden} /* höchstens 2 Reihen Gründe */
 .tag{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--bg)}
 .tag.p{color:var(--good)}.tag.n{color:var(--bad)}
 .sc{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;text-align:right;min-width:44px}
@@ -367,7 +367,7 @@ function renderDraft(){
   const all=NAMES.filter(n=>!u.has(n.toLowerCase())).map(n=>score(n,map,mates,enemies,cs,team)).sort((a,b)=>b.s-a.s);
   // Siegchance relativ zum Durchschnitt der 30 besten Optionen
   const pool=all.slice(0,30).filter(x=>x.dp!=null), avgDp=pool.length?pool.reduce((t,x)=>t+x.dp,0)/pool.length:0;
-  const list=all.slice(0,8);
+  const list=all.slice(0,6); // Nutzer 29.11.: nur Top 6, Platz sparen
   const keepLast=team===mt?all.slice(0,20).find(x=>x.why.some(w=>w[1].startsWith("für Last Pick aufheben"))):null;
   if(team===mt){ S.live=S.live||{}; S.live[cs]=all.slice(0,5).map(x=>[x.name,+x.s.toFixed(1)]) } // für den Verlauf: was der Coach angezeigt hat
   list.forEach(x=>{ if(x.dp==null) return; x.dpRel=x.dp-avgDp;
@@ -538,6 +538,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
+ {v:"202611291820", d:"29.11.2026", t:"Kompaktere Vorschläge, El Primo kein Vince-Konter", items:["Die ausführliche Ansicht zeigt nur noch die Top 6 und höchstens zwei Reihen Gründe pro Vorschlag.","El Primo zählt nicht mehr als Konter gegen Vince. Ausnahme: sehr enge Map (z. B. Sneaky Fields), El Primo als Last Pick und die Gegner haben keinen Wandbrecher. Auf offenen Maps gibt es Abzug („füttert Vince“)."]},
  {v:"202611291816", d:"29.11.2026", t:"Schnellmodus: Bann-Suche, Maps klappen ein", items:["Bei den Bans gibt es direkt ein Suchfeld: Namen tippen, Treffer antippen oder Enter drücken.","Brawler unter „offen lassen“ kann man jetzt auch antippen, falls sie trotzdem gebannt wurden.","Das Map-Raster klappt nach der Auswahl ein. „Map ändern“ öffnet es wieder, „Neuer Draft“ ebenfalls."]},
  {v:"202611291740", d:"29.11.2026", t:"Schnellmodus: alle Maps mit einem Klick, Top 5", items:["Im Schnellmodus stehen oben alle Maps nach Modus sortiert, ein Klick wählt die Map.","Eigene Picks zeigen die Top 5 mit „Nehmen“, die Vorschau auf euren nächsten Pick ebenfalls die Top 5."]},
  {v:"202611291736", d:"29.11.2026", t:"Brawler-Bilder in der ausführlichen Ansicht", items:["Bann-Vorschläge, Draft-Plätze, Vorschläge und die Suche zeigen jetzt die Brawler-Bilder wie im Schnellmodus."]},

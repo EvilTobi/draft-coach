@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202611291816"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202611291820"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -378,7 +378,7 @@ const NO_COUNTER = {"Lola":["Pearl","Piper","Mr. P","Sprout","Ziggy","Barley","G
  "Ollie":["Surge","Gale","Clancy"], "Janet":["Piper"], "Sandy":["Colette"], "Jacky":["Otis"], "Clancy":["Piper","Nani","Mandy"],
  "Glowy":["Cordelius","Dynamike"], "Larry & Lawrie":["Melodie","Buzz"]};
 // Wasser-Maps: Juju steht auf dem Wasser und gewinnt dann gegen Edgar (Nutzer); sonst kontert Edgar Juju hart
-const WATER_MAPS = ["Parallel Plays"]; let ONWATER=false, WALLMAP=false; // WALLMAP: Willow wirft über Wände auf Lou (Nutzer)
+const WATER_MAPS = ["Parallel Plays"]; let ONWATER=false, WALLMAP=false, TIGHTMAP=false; // TIGHTMAP: sehr enge Map (El Primo gegen Vince, Nutzer 29.11.) // WALLMAP: Willow wirft über Wände auf Lou (Nutzer)
 const userC = (e,b) => b==="Juju"&&e==="Edgar" ? (ONWATER?0:1.6) : b==="Lou"&&e==="Willow"&&WALLMAP ? .4 : (COUNTERED_BY[b]||[]).includes(e)?1.6:(SOFT_COUNTERS[b]||[]).includes(e)?.8:(SIT_COUNTERS[b]||[]).includes(e)?.4:0;
 const ANTI_ASSASSIN = ["Shelly","Jacky","Darryl","Tara","Buster","Bull","Frank","Gale","Lou","Otis","Emz","Kenji","Willow"]; // Willow: Super übernimmt den Assassinen (Nutzer); Amber nicht (Gadget hilft, ist aber kein Konter)
 // Brawler, die Tanks zuverlässig stoppen (hoher DPS, Slow/Freeze/Silence oder %-Schaden)
@@ -498,7 +498,8 @@ function counter(b,e){ // Vorteil von b gegen Gegner e
 // Wie hart kontert e den Brawler b? Nur Matchup-Daten (Scrims, BrawlLab, BrawlPick), Brawl-Atlas-Modell und Nutzer-Listen,
 // ohne Klassen-Faustregeln (die stecken schon im Team-Check). Ab ~0,8 gilt e als harter Konter. Ergebnis gemerkt.
 const HC={};
-function hardC(e,b){ const k=e+"|"+b+(ONWATER?"|w":"")+(WALLMAP?"|m":""); if(k in HC) return HC[k];
+function hardC(e,b){ const k=e+"|"+b+(ONWATER?"|w":"")+(WALLMAP?"|m":"")+(TIGHTMAP?"|t":""); if(k in HC) return HC[k];
+  if(e==="El Primo"&&b==="Vince"&&!TIGHTMAP) return HC[k]=0; // Nutzer 29.11.: nur auf sehr engen Maps ein Konter
   if((NO_COUNTER[b]||[]).includes(e)) return HC[k]=0;
   let c=userC(e,b); if(e==="Mr. P"&&MRP_PREY.includes(b)) c+=1.6;
   if(b==="Frank"&&FRANK_HARD.includes(e)) c+=1.2;
@@ -552,7 +553,7 @@ const enemyPr = (map,n) => { const p=mapPr(map,n), l=legS(map,n); return l?Math.
 const normN = n => String(n).toLowerCase().replace(/[^a-z0-9]/g,"");
 function popRank(map,n){ if(!map.st||!map.st[n]) return 99; const all=Object.entries(map.st).filter(([k,x])=>x.n>=50).sort((a,b)=>b[1].pr-a[1].pr); const i=all.findIndex(x=>x[0]===n); return i<0?99:i+1 }
 function score(name,map,mates,enemies,slot,team){
-  ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1;
+  ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1; TIGHTMAP=map.open===0||map.name==="Sneaky Fields";
   const b=get(name), plan=slotPlan(slot,team);
   let s=b.meta*.55, why=[];
   if(b.meta>=8.5) why.push(["+","Top-Meta"]);
@@ -585,7 +586,11 @@ function score(name,map,mates,enemies,slot,team){
   // Last-Pick-Brawler (Edgar, Mortis …) an Pick 2/3, wenn das eigene Team den Last Pick hat: für später aufheben
   const ownLast = ORDER[5]===team && slot<5 && slot>0;
   const saveLast = ownLast && inL(LASTPICK,b);
-  enemies.forEach(en=>{const e=get(en);let c=counter(b,e); if(noHide&&(e.cls==="M"||e.range===3)) c=Math.min(c,0)-.3; if(tankOpen&&c>0) c*=.5;
+  enemies.forEach(en=>{const e=get(en);let c=counter(b,e);
+    // Nutzer 29.11.: El Primo kontert Vince nur auf sehr engen Maps (Sneaky Fields) als Last Pick ohne gegnerischen Wallbreaker;
+    // auf offenen Maps ist er machtlos und lädt nur Vinces Super auf
+    if(b.name==="El Primo"&&e.name==="Vince"&&!(TIGHTMAP&&slot===5&&!enB.some(x=>x.name!=="Vince"&&x.tags.includes("w")))){
+      c=TIGHTMAP?Math.min(c,0):Math.min(c,-1); if(!TIGHTMAP) why.push(["-","füttert Vince"]) } if(noHide&&(e.cls==="M"||e.range===3)) c=Math.min(c,0)-.3; if(tankOpen&&c>0) c*=.5;
     if(mrpOut&&c>0&&(e.cls==="M"||e.range===3)) c*=.8; if(diveSemi&&b.cls==="A"&&c>0) c*=.5; if(saveLast&&c>0) c*=.4; s+=c*plan.counterW;
     const v=VS[b.name+"|"+e.name], tag=v?` (${v[0]>0?"+":""}${Math.round(v[0]*100)}%)`:"";
     const dataNeg=v&&v[0]<=-.01, dataPos=v&&v[0]>=.01;
@@ -826,7 +831,7 @@ function score(name,map,mates,enemies,slot,team){
 // Nutzer-Erfahrung: Brawler, die auf einer Map besonders nerven, im Bann höher (Squeak auf Dry Season, 29.11.)
 const BAN_BONUS = {"Dry Season":{"Squeak":[5,"nervig hier"]}, "Hot Potato":{"Bibi":[5,"höchste Winrate hier"]}}; // Bibi HP: 57 %/58 %
 function banPlan(map){
-  ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1;
+  ONWATER=WATER_MAPS.includes(map.name); WALLMAP=map.walls>=1; TIGHTMAP=map.open===0||map.name==="Sneaky Fields";
   const u=new Set(S.picks.filter(Boolean).concat(S.bans).map(n=>n.toLowerCase()));
   const pool=NAMES.filter(n=>!u.has(n.toLowerCase())).map(get);
   const ranked=pool.map(b=>({b,p:power(b,map,true)})).sort((x,y)=>y.p-x.p);
