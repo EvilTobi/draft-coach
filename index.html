@@ -53,7 +53,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.maps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.mcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mcol h3{margin:0 0 2px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.maps .map{padding:6px 8px}
+.mapsel{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:8px 12px;flex-wrap:wrap}
+.mapsel .name{font-family:var(--f-display);font-size:25px;line-height:1.1}
+.mapsel .sp{flex:1}
+@media (max-width:900px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.maps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .map .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .thumb{width:52px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;flex:none;background:var(--panel-2)}
 .map{flex-direction:row!important;align-items:center;gap:10px!important;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -216,7 +224,7 @@ footer{font-size:14px;color:var(--muted)}
 
   <section id="s-map">
     <h2><span class="step">1</span>Map</h2>
-    <div class="chips" id="modes"></div>
+    <div id="mapsel"></div>
     <div class="maps" id="maps"></div>
     <details id="pooled">
       <summary>Map-Pool bearbeiten</summary>
@@ -287,11 +295,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 // Brawler-Bild (icons/b/<name>.webp, wie im Schnellmodus); ohne Bild die Anfangsbuchstaben
 const pic=(n,cls)=>`<img class="bp ${cls||""}" src="icons/b/${normN(n)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;bp ini ${cls||""}&quot;>${esc(String(n).replace(/[^A-Za-z0-9]/g,"").slice(0,2))}</span>'">`;
 
+// Nutzer 29.11.: Maps als Spalten je Modus (1 Klick), nach der Wahl eingeklappt wie im Schnellmodus
+let MAPOPEN=!S.map||(!S.picks.some(Boolean)&&!S.bans.length);
 function renderMaps(){
-  $("modes").innerHTML=[["all","Alle"]].concat(Object.entries(MODES)).map(([k,v])=>`<button class="chip" data-mode="${k}" aria-pressed="${S.mode===k}">${v}</button>`).join("");
-  const list=poolMaps().filter(m=>S.mode==="all"||m.mode===S.mode);
+  const list=poolMaps();
   const tr=m=>[["eng","gemischt","offen"][m.open],["wenig Wände","Wände","viele Wände"][m.walls],["keine Büsche","Büsche","viele Büsche"][m.bush]].join(" · ");
-  $("maps").innerHTML=list.map(m=>`<button class="map" data-map="${esc(m.name)}" aria-pressed="${S.map===m.name}">${m.img?`<img class="thumb" src="${m.img}" alt="" loading="lazy">`:""}<span class="txt"><span class="mode m-${m.mode}">${MODES[m.mode]}</span><span class="name">${esc(m.name)}</span><span class="traits">${tr(m)}${m.st?` · <span class="probadge">Daten</span>`:""}</span></span></button>`).join("")||`<div class="empty">Keine Maps in diesem Modus im Pool.</div>`;
+  const cur=list.find(m=>m.name===S.map)||allMaps().find(m=>m.name===S.map);
+  if(!cur) MAPOPEN=true;
+  $("mapsel").innerHTML=cur&&!MAPOPEN?`<div class="mapsel">${cur.img?`<img class="thumb" src="${cur.img}" alt="">`:""}<div><div class="mode m-${cur.mode}" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${MODES[cur.mode]}</div><div class="name">${esc(cur.name)}</div><div class="sub">${tr(cur)}</div></div><span class="sp"></span><button class="btn" id="mapopen" type="button">Map ändern</button></div>`:"";
+  $("maps").hidden=!MAPOPEN; $("pooled").hidden=!MAPOPEN;
+  $("maps").innerHTML=Object.entries(MODES).map(([k,v])=>{const l=list.filter(m=>m.mode===k); return l.length?`<div class="mcol"><h3 class="m-${k}">${v}</h3>${l.map(m=>`<button class="map" data-map="${esc(m.name)}" aria-pressed="${S.map===m.name}">${m.img?`<img class="thumb" src="${m.img}" alt="" loading="lazy">`:""}<span class="txt"><span class="name">${esc(m.name)}</span><span class="traits">${tr(m)}${m.st?` · <span class="probadge">Daten</span>`:""}</span></span></button>`).join("")}</div>`:""}).join("")||`<div class="empty">Keine Maps im Pool.</div>`;
   $("pool").innerHTML=allMaps().map(m=>`<label><input type="checkbox" data-pool="${esc(m.name)}" ${disabled.has(m.name)?"":"checked"}> <span class="m-${m.mode}" style="font-weight:700">${MODES[m.mode]}</span> ${esc(m.name)}${customMaps.some(c=>c.name===m.name)?` <button type="button" class="clear" data-delmap="${esc(m.name)}">entfernen</button>`:""}</label>`).join("");
 }
 function renderAcct(){ const el=$("acct"); if(!el) return; if(!BUF){el.innerHTML="";return}
@@ -503,7 +516,8 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button,input[type=checkbox]"); if(!t)return;
   const d=t.dataset;
   if(d.mode){S.mode=d.mode;renderMaps();return}
-  if(d.map){S.map=d.map;render();return}
+  if(d.map){S.map=d.map;MAPOPEN=false;render();return}
+  if(t.id==="mapopen"){MAPOPEN=true;renderMaps();return}
   if(d.pos){S.pos=+d.pos;render();return}
   if(d.acct!=null){ACCT=d.acct||null;store.set("acct",ACCT);render();return}
   if(d.rank){RANK=d.rank;store.set("rank",RANK);render();return}
@@ -513,7 +527,7 @@ document.addEventListener("click",e=>{
   if(d.clear!=null){S.picks[+d.clear]=null;render();return}
   if(d.pool!=null){t.checked?disabled.delete(d.pool):disabled.add(d.pool);store.set("disabled",[...disabled]);renderMaps();return}
   if(d.delmap){e.preventDefault();customMaps=customMaps.filter(m=>m.name!==d.delmap);store.set("custom",customMaps);if(S.map===d.delmap)S.map=null;render();return}
-  if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;render();return}
+  if(t.id==="reset"){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;MAPOPEN=true;render();scrollTo({top:0});return}
   if(d.hexp){const txt=exportHist(d.hexp), o=$("hist-out"); if(!txt){toast("Nichts Neues seit dem letzten Export");return} o.value=txt; o.hidden=false;
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Kopiert: jetzt im Chat einfügen")).catch(()=>{o.focus();o.select();toast("Text markiert: bitte kopieren")}); return}
   if(d.himp){const r=importResults($("imp-in").value);
