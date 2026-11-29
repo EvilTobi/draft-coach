@@ -33,8 +33,8 @@ img{max-width:100%}
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.45;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
-.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+  padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1920px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 h1,h2,h3{font-family:var(--f-display);font-weight:400;letter-spacing:.01em;margin:0;text-wrap:balance}
 h1{font-size:clamp(28px,5vw,40px);line-height:1}
 h1 span{color:var(--accent)}
@@ -538,7 +538,7 @@ try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstan
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [
- {v:"202611291940", d:"29.11.2026", t:"Schnellmodus: Position und eigenes Team deutlicher", items:["Die Auswahl „Du bist 1–6“ steht in einem gelben Kasten und zeigt, welche Picks zu deinem Team gehören (z. B. Team: 1·4·5).","Die Felder deines Teams sind blau hinterlegt, die der Gegner rot.","Statt „Nehmen“ kann man jetzt irgendwo auf das Feld eines vorgeschlagenen Brawlers tippen."]},
+ {v:"202611291945", d:"29.11.2026", t:"Schnellmodus: Position, eigenes Team, Vorschläge nebeneinander", items:["Die Auswahl „Du bist 1–6“ steht in einem gelben Kasten und zeigt, welche Picks zu deinem Team gehören (z. B. Team: 1·4·5).","Die Felder deines Teams sind blau hinterlegt, die der Gegner rot.","Statt „Nehmen“ kann man jetzt irgendwo auf das Feld eines vorgeschlagenen Brawlers tippen.","Im Schnellmodus stehen die Top 6 für eigene Picks zu zweit nebeneinander (3 Reihen), Plätze 7–9 aufklappbar.","Beide Seiten haben links und rechts nur noch einen schmalen Rand und nutzen große Bildschirme voll aus."]},
  {v:"202611291929", d:"29.11.2026", t:"Größere Schrift, mehr Platz", items:["Beide Seiten haben größere Schrift, damit man sie auch aus etwas Entfernung gut lesen kann.","Die Seiten nutzen auf großen Bildschirmen mehr Breite. In der ausführlichen Ansicht bekommen die Vorschläge mehr Platz als die Draft-Liste."]},
  {v:"202611291906", d:"29.11.2026", t:"Schnellmodus: Neuer Draft jederzeit", items:["Im Schnellmodus steht oben rechts immer ein Knopf „Neuer Draft“. Er leert Bans und Picks und öffnet die Map-Auswahl."]},
  {v:"202611291820", d:"29.11.2026", t:"Kompaktere Vorschläge, El Primo kein Vince-Konter", items:["Die ausführliche Ansicht zeigt nur noch die Top 6 und höchstens zwei Reihen Gründe pro Vorschlag.","El Primo zählt nicht mehr als Konter gegen Vince. Ausnahme: sehr enge Map (z. B. Sneaky Fields), El Primo als Last Pick und die Gegner haben keinen Wandbrecher. Auf offenen Maps gibt es Abzug („füttert Vince“)."]},

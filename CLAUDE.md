@@ -14,7 +14,8 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   mit „Nehmen“ (+ Plätze 6–8), Vorschau Top 5. Bans: Suchfeld direkt in der Bann-Zeile (Enter bannt den ersten Treffer),
   „offen lassen“-Brawler anklickbar (können trotzdem gebannt werden), „Neuer Draft“ immer oben rechts (`data-reset`) (Nutzer 29.11.).
   Nutzer 29.11. abends: Position „Du bist 1–6“ im gelben Kasten mit „Team: 1·4·5“; eigene Team-Felder (Position + Draft-Leiste) blau
-  hinterlegt (`own`), Gegner rot (`opp`); Vorschlags-Karten komplett anklickbar (`.sg[data-take]`, kein „Nehmen“-Knopf; „Alle Gründe“ klappt nur auf).
+  hinterlegt (`own`), Gegner rot (`opp`); Vorschlags-Karten komplett anklickbar (`.sg[data-take]`, kein „Nehmen“-Knopf; „Alle Gründe“ klappt nur auf). Top 6 eigene Picks als 2-Spalten-Raster (`.sgrid`, Plätze 7–9 aufklappbar),
+  Hauptbereich 1,65fr/1fr. Seitenrand beider Seiten 5 px, `.wrap` max. 1920 px.
   **Nutzer: beide Seiten müssen immer dieselben Daten und Regeln haben** → Regeln nur in `core.js`, Daten nur in `data/*.js`,
   keine eigene Bewertung in `schnell.html`/`index.html`; jedes Release bringt beide Seiten auf denselben Stand (gleiche `APP_VERSION`).
 - `icons/b/<normN>.webp` – Brawler-Porträts (128 px) aus dem Fandom-Wiki (`<Name> Portrait.png`), `scripts/update_portraits.py`

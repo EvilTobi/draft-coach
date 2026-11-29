@@ -26,10 +26,10 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.4;
-  padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+  padding:max(12px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
-.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.wrap{max-width:1920px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .sub{color:var(--muted);font-size:15px}
 .btn{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 12px;font-weight:600;font-size:16px;min-height:40px}
 .btn:hover{border-color:#5a5590}
@@ -108,7 +108,7 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .hint{background:#3a2f0a;border:1px solid #6b5514;color:#ffe3a1;border-radius:12px;padding:8px 12px;font-weight:600;font-size:16px}
 
 /* Hauptbereich */
-.main{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:start}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .status{font-family:var(--f-display);font-size:23px;font-weight:400;margin:0}
 .status.en{color:var(--red)} .status.my{color:var(--accent)}
@@ -139,6 +139,8 @@ select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel-2);bo
 .sg .nm small{font-weight:500;font-size:14px;color:var(--muted);margin-left:6px}
 .sg .rs{font-size:16px;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
 .p{color:var(--good)} .n{color:var(--bad)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.sgrid .sg{height:100%;align-items:flex-start}.sgrid .sg .rk{align-self:center}
 .sg[data-take]{cursor:pointer}
 .sg[data-take]:hover{border-color:var(--accent);background:#2f2a4a}
 .sg[data-take]:active{transform:scale(.99)}
@@ -172,6 +174,7 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px
   .slots{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:520px){
+  .sgrid{grid-template-columns:1fr}
   .maps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .slot img,.slot .ini{width:36px;height:36px}
   .slot .b{font-size:15px}.slot .n{font-size:11px}
@@ -305,8 +308,8 @@ function renderMain(){
     const {all}=suggest(cs,S.picks), me=S.pos===cs+1;
     S.live=S.live||{}; S.live[cs]=all.slice(0,5).map(x=>[x.name,+x.s.toFixed(1)]);
     L.innerHTML=`<div class="status my">${me?"Du bist dran":"Teammate pickt"} · Pick ${cs+1}<small>${me?"Brawler-Feld antippen übernimmt":"Vorschläge für deinen Teammate"}</small></div>`+
-      all.slice(0,5).map((x,i)=>card(x,i,i>=3)).join("")+
-      `<details><summary>Plätze 6–8</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${all.slice(5,8).map((x,i)=>card(x,i+5,true)).join("")}</div></details>`+
+      `<div class="sgrid">${all.slice(0,6).map((x,i)=>card(x,i,false)).join("")}</div>`+
+      `<details><summary>Plätze 7–9</summary><div class="sgrid" style="margin-top:6px">${all.slice(6,9).map((x,i)=>card(x,i+6,true)).join("")}</div></details>`+
       `<div class="sub">Etwas anderes genommen? Unten antippen oder suchen.</div>`+tiles();
     // Hinweise wie in der ausführlichen Ansicht
     const plan=slotPlan(cs,team), notes=[];
