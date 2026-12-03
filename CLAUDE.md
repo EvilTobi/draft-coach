@@ -198,6 +198,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   `BAN_BONUS` Flaring Phoenix Brock +4 („stärkster Pick hier“, 55 % bei 58 % Pickrate). Chuck als eigener Pick −1,5 („kein Favorit“).
   Geprüft, nicht geändert: Dynamike als Last Pick gegen Berry/Doug (Daten: Lou kontert alle drei mit echten Daten, Vince 2/3;
   Dynamike nur Berry +9,9 %, Doug nur Modell, Legendary-Map-Winrate 41 %). Chuck-Super-Setups für Hot Zone: Nutzer später.
+- Daten-Update 03.12.: DraftMeta wieder ok (26.11.–03.12., 323.632 Masters+-Drafts), Brawlytics neu, Corestats 1.327 Scrims;
+  Atlas noch Fenster bis 26.11. DraftMeta nennt Thunder Frogs nur „#16000111“ → Name über die Brawl-Stars-API (`dm_name`).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
   Brawl-Stars-API `/v1/brawlers`, gleiche Supercell-IDs). brawlers/maps/leg aus dem Stand 25.11. übernommen (sources.draftmeta.note).
 - Auswertung 23.11. abends: Panel zeigt „Bester Schutz vor Assassinen: X (Platz n)“, wenn Team-Check A schwach und Gegner noch picken

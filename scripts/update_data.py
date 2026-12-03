@@ -18,6 +18,7 @@ Aufruf:  python3 scripts/update_data.py
          FORCE=1 schreibt auch, wenn die Prüfung „genug neue Daten“ nicht bestanden ist.
 Exit-Code 3 = kein Update (zu wenig neue Daten), nichts wurde geändert.
 """
+import html as html_lib
 import collections, datetime, itertools, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,6 +98,18 @@ except Exception:
     OLD = {}
 OLD_SRC = OLD.get("sources", {})
 
+# Offizielle Brawler-Liste (Supercell-IDs): DraftMeta nennt neue Brawler anfangs nur „#16000111“ (Thunder Frogs, 12/2026)
+API_NAMES = {}
+try:
+    req = urllib.request.Request("https://bsproxy.royaleapi.dev/v1/brawlers", headers={"Accept": "application/json", "Authorization": "Bearer proxy-injected"})
+    with urllib.request.urlopen(req, timeout=30, context=CTX) as r:
+        API_NAMES = {b["id"]: nm(b["name"]) for b in json.load(r)["items"]}
+except Exception as e:
+    log("  ! Brawl-Stars-API (Brawler-Liste) nicht erreichbar:", e)
+def dm_name(b):
+    n = str(b.get("name") or "")
+    return API_NAMES.get(b["brawlerId"], nm(n)) if not n or n.startswith("#") else nm(n)
+
 # ---------- DraftMeta: Raten je Rang-Gruppe ----------
 def dm_bans(rank, mp=None):
     q = {"endpoint": "bans", "from": d_from, "to": d_to, "rank": rank}
@@ -105,8 +118,8 @@ def dm_bans(rank, mp=None):
     if not d or not d.get("ok"): return None
     data = d["data"]; rows = {}
     for b in data.get("brawlers", []):
-        ID2NAME[b["brawlerId"]] = nm(b["name"])
-        rows[nm(b["name"])] = {"pr": b.get("pickRate"), "br": b.get("banRate"), "wr": b.get("winRate"), "n": b.get("games", 0)}
+        ID2NAME[b["brawlerId"]] = dm_name(b)
+        rows[dm_name(b)] = {"pr": b.get("pickRate"), "br": b.get("banRate"), "wr": b.get("winRate"), "n": b.get("games", 0)}
     return {"drafts": data.get("drafts", 0), "rows": rows}
 
 # DM_SKIP=1: DraftMeta nur für die Brawler-IDs abrufen (BrawlLab braucht sie), z. B. bei Serverfehlern;
@@ -203,7 +216,7 @@ slugs = {}
 for mode in ("gem_grab", "brawl_ball", "heist", "hot_zone", "knockout", "bounty"):
     _, t = bly_page("?mode=" + mode)
     for slug, label in re.findall(r'href="/ranked/meta\?map=([a-z0-9_]+)">.*?<span[^>]*>([^<]+)</span>', t or "", re.S):
-        slugs[re.sub(r"[^a-z0-9]", "", label.lower())] = slug
+        slugs[re.sub(r"[^a-z0-9]", "", html_lib.unescape(label).lower())] = slug
 for mp in RANKED_MAPS:
     slug = slugs.get(re.sub(r"[^a-z0-9]", "", mp.lower()))
     if slug: BLY["maps"][mp] = bly_page("?map=" + slug)[0]
@@ -285,6 +298,8 @@ if AT:
     if ATLAS_NOTE: sources["atlas"]["note"] = ATLAS_NOTE
 
 # Brawler-IDs fehlen (DraftMeta nicht erreichbar)? Dann aus der offiziellen API (gleiche Supercell-IDs, Proxy setzt den Schlüssel ein)
+if not ID2NAME and API_NAMES:
+    ID2NAME.update(API_NAMES); log(f"Brawler-IDs aus der Brawl-Stars-API: {len(ID2NAME)}")
 if not ID2NAME:
     try:
         req = urllib.request.Request("https://bsproxy.royaleapi.dev/v1/brawlers", headers={"Accept": "application/json", "Authorization": "Bearer proxy-injected"})
