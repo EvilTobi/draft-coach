@@ -105,7 +105,7 @@ Cosmo|C|3|z|9.5
 Vince|D|3||10
 Damian|T|1|k|8.5
 Bolt|T|1||8.5
-Thunder Frogs|R|2|z|7
+Thunder Frogs|R|3|z m|6
 Rey|M|3||7.5
 Ruby|D|3||7.5
 Nori|A|2|m|7.5
@@ -314,9 +314,10 @@ function modelPair(a,b){ // Konter-Anteil von a gegen b (Logit)
   const i=MI[a],j=MI[b]; if(!MD||i==null||j==null) return 0; let s=0;
   for(let k=0;k<MK;k++) s+=MD.att[i][k]*MD.def[j][k]-MD.att[j][k]*MD.def[i][k]; return s}
 function modelSyn(a,b){const i=MI[a],j=MI[b]; if(!MD||i==null||j==null) return 0; let s=0; for(let k=0;k<MK;k++) s+=MD.syn[i][k]*MD.syn[j][k]; return s}
-// Noch nicht in Ranked verfügbar: erscheinen automatisch, sobald sie in Pro-Scrims gespielt werden
-const NOT_YET_RANKED = ["Rey","Ruby","Thunder Frogs"];
-NAMES = NAMES.filter(n=>!NOT_YET_RANKED.includes(n) || (ST.brawlers[n]&&ST.brawlers[n].scrim&&ST.brawlers[n].scrim[0]>0));
+// Neue Brawler: ausgeblendet, bis sie in Ranked-Daten (≥ 100 Spiele) oder Pro-Scrims vorkommen (Thunder Frogs seit 12/2026 in Ranked)
+const NOT_YET_RANKED = ["Rey","Ruby"];
+const inRanked = n=>{const b=ST.brawlers[n]; return !!b&&((b.n||0)>=100||(b.scrim&&b.scrim[0]>0))};
+NAMES = NAMES.filter(n=>!NOT_YET_RANKED.includes(n) || inRanked(n));
 // Winrate nach Stichprobe gewichtet (Nutzer 28.11.: El Primo war mit 60 Spielen und 70 % Top-Pick auf Hot Potato)
 const mapPower=r=>(r.wr-.5)*r.n/(r.n+300)*10+Math.sqrt((r.pr||0)+(r.br||0))*3;
 DEFAULT_MAPS.forEach(m=>{const d=ST.maps[m.name]; if(d&&Object.keys(d).length>20){ m.st=d; m.curated=m.picks;

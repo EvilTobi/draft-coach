@@ -64,8 +64,25 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
 - Corestats `/scrims?date=YYYY-MM-DD` (RSC-Payload): Pro-Scrims der letzten 9 Tage, Matchups, Kombis.
 - BrawlLab `/analytics/brawler_matchups|brawler_teammates?brawler_id=…` (rang-unabhängig, niedriger gewichtet).
 - BrawlPick `/brawlers/<slug>/counters` („vs expected“).
+- Brawlytics `brawlytics.pro/ranked/meta` (+ `?mode=…`, `?map=<slug>`; nur HTML, robots.txt verbietet `/api/`): Top 1.500 Ranked-Spieler,
+  14 Tage, ~300.000 Spiele, ~12.000 je Map. Genutzt: Pick- und Winrate (`data-picks`/`data-winrate`, Pick-% je Spiel wie DraftMeta);
+  Ban-% NICHT (stammt aus Turnieren). Fließt in Pro und Masters III ein (`add_bly`, je Spiel halbes Gewicht wegen 14 Tagen).
 - Nicht nutzbar: Brawlify (blockt Bots, nicht umgehen), BrawlDraft (eigener API-Host), keine Quelle für First-Pick-Rate.
-- Erlaubte Hosts der Cloud-Umgebung sind bereits eingetragen (corestats, draftmeta, atlas, brawllab, brawlpick, fandom, github.io).
+- Erlaubte Hosts der Cloud-Umgebung sind bereits eingetragen (corestats, draftmeta, atlas, brawllab, brawlpick, brawlytics, fandom, github.io).
+
+## Wöchentliches Daten-Update (Nutzer 03.12.2026: automatisch, nur bei genug neuen Daten)
+- Geplante Aufgabe „Draft Coach: wöchentliches Daten-Update“ montags 05:17 (Berlin): feuert in die Claude-Session des Nutzers
+  (Wochenend-Spiele sind dann im 7-Tage-Fenster von DraftMeta; Balance/Season wechseln donnerstags).
+- `update_data.py` prüft selbst „genug neue Daten“ und beendet sich sonst mit Exit-Code 3, ohne etwas zu ändern:
+  letztes Update ≥ 5 Tage alt, DraftMeta (≥ 5.000 Masters-Drafts) oder Brawlytics (≥ 50.000 Spiele) frisch, mind. 2 Quellen frisch
+  (DraftMeta, Brawlytics, Corestats ≥ 200 Scrims, neueres Atlas-Fenster), Masters-Drafts nicht unter 40 % des letzten Stands
+  (Season-Reset). `FORCE=1` schreibt trotzdem. Fällt DraftMeta aus, bleiben die Legendary-Werte vom letzten Stand.
+- Ablauf: `next-version` auf `main` bringen (enthält `next-version` unveröffentlichte Commits: Update auf `main` machen und danach
+  `main` in `next-version` mergen), Skript laufen lassen (Exit 3 → nichts tun, nur kurz melden), Regressionstests (Playwright,
+  index + schnell, ein kompletter Draft), CLAUDE.md-Datenstand anpassen, commit, `next-version` + `main` pushen, Live-Version prüfen.
+  Meldet das Skript „NEUE BRAWLER“: in `RAW` ergänzen (Klasse/Range aus dem Fandom-Wiki), `scripts/update_portraits.py`, dem Nutzer melden.
+- Neue Brawler in `NOT_YET_RANKED` erscheinen automatisch, sobald sie ≥ 100 Spiele in den Ranked-Daten oder Pro-Scrims haben (`inRanked`).
+  Thunder Frogs seit 12/2026 in Ranked (Artillerie, lange Reichweite, Super = 3 Sprünge).
 
 ## Bewertungslogik (Wünsche des Nutzers, nicht zurückbauen)
 - Bans je Position: First Pick → Top 2 offen lassen; Team A sonst Top 1 offen + Last-Pick-Gefahren bannen;

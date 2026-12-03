@@ -218,7 +218,7 @@ footer{font-size:14px;color:var(--muted)}
     </div>
     <div class="hdr-r">
       <div class="share"><button class="btn" id="share" type="button" style="white-space:nowrap">App teilen</button><a class="btn" href="schnell.html" style="white-space:nowrap;text-decoration:none">Schnellmodus (Test)</a><span class="sub" id="install-hint"></span></div>
-    <div class="note"><b>Ranked Season 51 · seit 19.11.2026.</b> Map-Pool und Trial-Brawler (Frank, Mico, Spike, Bonnie, Max, Amber) laut Brawl Stars Fandom-Wiki. Statistiken: <b>Pro 40 % · Masters III 35 % · Masters I+II 25 %</b> aus DraftMeta, Brawl Atlas, Corestats, BrawlLab und BrawlPick. Rang „Legendary“: zusätzlich Pick- und Winrates aus Legendary (DraftMeta). <span id="data-stand"></span> <span id="app-ver"></span></div>
+    <div class="note"><b>Ranked Season 51 · seit 19.11.2026.</b> Map-Pool und Trial-Brawler (Frank, Mico, Spike, Bonnie, Max, Amber) laut Brawl Stars Fandom-Wiki. Statistiken: <b>Pro 40 % · Masters III 35 % · Masters I+II 25 %</b> aus DraftMeta, Brawlytics (Top 1.500), Brawl Atlas, Corestats, BrawlLab und BrawlPick. Wöchentlich automatisch aktualisiert. Rang „Legendary“: zusätzlich Pick- und Winrates aus Legendary (DraftMeta). <span id="data-stand"></span> <span id="app-ver"></span></div>
     </div>
   </header>
 
@@ -281,7 +281,7 @@ footer{font-size:14px;color:var(--muted)}
     </details>
   </section>
 
-  <footer><b>So entsteht die Bewertung:</b> Pick-, Win- und Banraten je Rang-Gruppe und Map (DraftMeta, Ranked-Drafts), Map-Winrates je Rang und ein Siegwahrscheinlichkeits-Modell für Konter, Synergie und Draft-Siegchance (Brawl Atlas, Millionen Ranked-Spiele), Pro-Scrims (Corestats), Matchup- und Teammate-Winrates (BrawlLab, BrawlPick). Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %; kleine Stichproben werden zum Masters+-Wert hin gezogen. Der First-Pick-Wert ist die Siegchance laut Modell, nachdem der Gegner seinen besten Konter gepickt hat. Dazu kommen Regeln für Draft-Position, Rollen und Map-Aufbau sowie Community-Konter (Fandom-Forum, r/BrawlStarsCompetitive). Kein offizielles Supercell-Produkt. Dieses Material ist inoffiziell und wird von Supercell nicht unterstützt. Weitere Informationen findest du in der <a href="https://supercell.com/en/fan-content-policy/" style="color:inherit">Fan Content Policy von Supercell</a>. Alle Einstellungen werden nur auf deinem Gerät gespeichert.</footer>
+  <footer><b>So entsteht die Bewertung:</b> Pick-, Win- und Banraten je Rang-Gruppe und Map (DraftMeta, Ranked-Drafts; Brawlytics, Top 1.500 Ranked-Spieler), Map-Winrates je Rang und ein Siegwahrscheinlichkeits-Modell für Konter, Synergie und Draft-Siegchance (Brawl Atlas, Millionen Ranked-Spiele), Pro-Scrims (Corestats), Matchup- und Teammate-Winrates (BrawlLab, BrawlPick). Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %; kleine Stichproben werden zum Masters+-Wert hin gezogen. Der First-Pick-Wert ist die Siegchance laut Modell, nachdem der Gegner seinen besten Konter gepickt hat. Dazu kommen Regeln für Draft-Position, Rollen und Map-Aufbau sowie Community-Konter (Fandom-Forum, r/BrawlStarsCompetitive). Kein offizielles Supercell-Produkt. Dieses Material ist inoffiziell und wird von Supercell nicht unterstützt. Weitere Informationen findest du in der <a href="https://supercell.com/en/fan-content-policy/" style="color:inherit">Fan Content Policy von Supercell</a>. Alle Einstellungen werden nur auf deinem Gerät gespeichert.</footer>
 </div>
 
 <script src="data/stats.js"></script>
@@ -558,7 +558,7 @@ $("am-name").addEventListener("input",e=>e.target.setCustomValidity(""));
 render();
 
 // ---------- Datenstand ----------
-try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstand ${ST.generated}`+(so.draftmeta?` · ${(so.draftmeta.drafts.m12+so.draftmeta.drafts.m3+so.draftmeta.drafts.pro).toLocaleString("de-DE")} Masters+-Drafts`:"")+(so.corestats?` · ${so.corestats.sets.toLocaleString("de-DE")} Pro-Scrims`:"")+".":""}catch(e){}
+try{const so=ST.sources||{}; $("data-stand").textContent=ST.generated?`Datenstand ${ST.generated}`+(so.draftmeta?` · ${(so.draftmeta.drafts.m12+so.draftmeta.drafts.m3+so.draftmeta.drafts.pro).toLocaleString("de-DE")} Masters+-Drafts`:"")+(so.brawlytics?` · ${so.brawlytics.games.toLocaleString("de-DE")} Top-Spiele`:"")+(so.corestats?` · ${so.corestats.sets.toLocaleString("de-DE")} Pro-Scrims`:"")+".":""}catch(e){}
 const fmtVer=v=>v&&v.length>=12?`${v.slice(6,8)}.${v.slice(4,6)}.${v.slice(0,4)}-${v.slice(8,12)}`:"?";
 // ---------- Changelog (neueste zuerst; v = Version wie APP_VERSION, bei jedem Update oben ergänzen) ----------
 const CHANGELOG = [

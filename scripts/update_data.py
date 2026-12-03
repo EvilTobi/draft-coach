@@ -9,11 +9,14 @@ Quellen
   Corestats (corestats.pro)       Pro-Scrims: Picks, Siege, Bans, Matchups, Kombis
   BrawlLab (brawllab.gg)          Ranked-Matchups und Teammate-Winrates
   BrawlPick (brawlpick.app)       Konter-Winrates mit "vs expected"
+  Brawlytics (brawlytics.pro)     Pick- und Winrate der Top 1.500 Ranked-Spieler (14 Tage), gesamt und pro Map
 
 Gewichtung der Rang-Gruppen: Pro 40 %, Masters III 35 %, Masters I+II 25 %.
 Kleine Stichproben werden zum Masters+-Gesamtwert hin gezogen.
 
 Aufruf:  python3 scripts/update_data.py
+         FORCE=1 schreibt auch, wenn die Prüfung „genug neue Daten“ nicht bestanden ist.
+Exit-Code 3 = kein Update (zu wenig neue Daten), nichts wurde geändert.
 """
 import collections, datetime, itertools, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request
 
@@ -87,6 +90,12 @@ def shrink(v, n, prior, k):  # kleine Stichprobe -> Richtung prior
 today = datetime.datetime.now(datetime.timezone.utc).date()
 d_to = today.strftime("%Y%m%d"); d_from = (today - datetime.timedelta(days=7)).strftime("%Y%m%d")
 sources = {}
+FORCE = os.environ.get("FORCE") == "1"
+try:   # bisheriger Stand: für die Prüfung „genug neue Daten“ und als Rückfall bei Ausfällen
+    OLD = json.loads(open(OUT, encoding="utf-8").read().split("=", 1)[1].strip().rstrip(";"))
+except Exception:
+    OLD = {}
+OLD_SRC = OLD.get("sources", {})
 
 # ---------- DraftMeta: Raten je Rang-Gruppe ----------
 def dm_bans(rank, mp=None):
@@ -122,6 +131,8 @@ def leg_rows(d):
 _leg_all = None if DM_SKIP else dm_bans("legendary")
 LEG = {"drafts": (_leg_all or {}).get("drafts", 0), "all": leg_rows(_leg_all),
        "maps": {mp: ({} if DM_SKIP else leg_rows(dm_bans("legendary", mp))) for mp in RANKED_MAPS}}
+if not LEG["drafts"] and OLD.get("leg"):   # DraftMeta ausgefallen: Legendary-Werte vom letzten Stand behalten
+    LEG = OLD["leg"]; sources["draftmeta"]["note"] = "Legendary-Werte vom letzten Stand behalten"
 sources["draftmeta"]["drafts"]["leg"] = LEG["drafts"]
 
 # Hinweis: DraftMeta bietet auch eine Draft-Opening-Analyse, die ist aber rang-unabhängig
@@ -170,6 +181,46 @@ for m in M:
 NSC = len(M)
 sources["corestats"] = {"sets": NSC, "from": (today - datetime.timedelta(days=8)).isoformat(), "to": today.isoformat()}
 log(f"  {NSC} Scrim-Spiele")
+
+# ---------- Brawlytics: Top 1.500 Ranked-Spieler, letzte 14 Tage ----------
+# Nur HTML-Seiten /ranked/meta (robots.txt erlaubt sie, /api/ nicht). Pick-% je Spiel (Summe ≈ 600 %) wie DraftMeta.
+# Ban-% stammt dort aus Turnieren (passt nicht zu Ranked) und wird nicht genutzt.
+# Zählt für Pro und Masters III (Top-Spieler), mit halbem Gewicht je Spiel (14 statt 7 Tage).
+BLY_GROUPS = ("pro", "m3"); BLY_W = 0.5
+def bly_page(q=""):
+    t = get("https://brawlytics.pro/ranked/meta" + q, kind="text", pause=1.0)
+    if not t: return None, None
+    rows = {nm(urllib.parse.unquote(n)): (float(pk) / 100, float(wr) / 100) for n, pk, wr in
+            re.findall(r'href="/esport/brawler/([^"]+)" class="brawler-card"\s*data-picks="([\d.]+)" data-winrate="([\d.]+)"', t)}
+    g = re.search(r"Overview\s*Games\s*([\d,]+)", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)))
+    games = int(g.group(1).replace(",", "")) if g else 0
+    if not rows or not games: return None, t
+    return {"games": games, "rows": rows}, t
+log("Brawlytics …")
+BLY = {"all": None, "maps": {}}
+BLY["all"], _t = bly_page()
+slugs = {}
+for mode in ("gem_grab", "brawl_ball", "heist", "hot_zone", "knockout", "bounty"):
+    _, t = bly_page("?mode=" + mode)
+    for slug, label in re.findall(r'href="/ranked/meta\?map=([a-z0-9_]+)">.*?<span[^>]*>([^<]+)</span>', t or "", re.S):
+        slugs[re.sub(r"[^a-z0-9]", "", label.lower())] = slug
+for mp in RANKED_MAPS:
+    slug = slugs.get(re.sub(r"[^a-z0-9]", "", mp.lower()))
+    if slug: BLY["maps"][mp] = bly_page("?map=" + slug)[0]
+if BLY["all"]:
+    sources["brawlytics"] = {"games": BLY["all"]["games"], "days": 14,
+                             "maps": {mp: d["games"] for mp, d in BLY["maps"].items() if d}}
+    log(f"  {BLY['all']['games']} Spiele, {len(sources['brawlytics']['maps'])} Maps")
+
+def add_bly(row, b, drafts, games):
+    """DraftMeta-/Atlas-Zeile {wr,pr,br,n} mit Brawlytics (pick, win) mischen: Winrate nach Spielen, Pickrate nach Stichprobe."""
+    if not b or not games: return row
+    pk, wr = b; nb = pk * games * BLY_W; gb = games * BLY_W
+    if not row: return {"wr": wr, "pr": pk, "br": None, "n": round(nb)}
+    n0 = row.get("n") or 0
+    w0 = row["wr"] if row.get("wr") is not None else wr
+    pr = pk if row.get("pr") is None else (row["pr"] * drafts + pk * gb) / (drafts + gb)
+    return dict(row, wr=(w0 * n0 + wr * nb) / (n0 + nb) if n0 + nb else wr, pr=pr, n=round(n0 + nb))
 
 # ---------- Brawl Atlas: Modell + Map-Winrates je Rang ----------
 log("Brawl Atlas …")
@@ -310,6 +361,9 @@ def smw(w, n, k=10): return (w + .5 * k) / (n + k)
 brawlers = {}
 for name in NAMES:
     rows = {g: (DM["all"][g] or {"rows": {}})["rows"].get(name) for g in WEIGHTS}
+    if BLY["all"]:
+        for g in BLY_GROUPS:
+            rows[g] = add_bly(rows[g], BLY["all"]["rows"].get(name), (DM["all"][g] or {}).get("drafts", 0), BLY["all"]["games"])
     st = group_stats(rows, SC.get(name), NSC)
     if st:
         if name in SC: st["scrim"] = SC[name]
@@ -328,6 +382,9 @@ for mp in RANKED_MAPS:
                 dwr = (dm.get("wr") or .5) if dm else .5
                 wr = (dwr * dn + aw) / (dn + an) if dn + an else None
                 rows[g] = {"wr": wr, "pr": dm["pr"] if dm else None, "br": dm["br"] if dm else None, "n": dn + an}
+            bm = BLY["maps"].get(mp)
+            if bm and g in BLY_GROUPS:
+                rows[g] = add_bly(rows.get(g), bm["rows"].get(name), (DM["maps"][mp].get(g) or {}).get("drafts", 0), bm["games"])
         st = group_stats(rows) if rows else None
         if not st: continue
         st.pop("g", None)
@@ -357,6 +414,38 @@ stats = {
     "vs": {f"{a}|{b}": v for (a, b), v in VS.items()},
     "syn": {f"{a}|{b}": v for (a, b), v in SYN.items()},
 }
+# ---------- Prüfung: genug neue Daten? (wöchentliches Update) ----------
+def _n(src, *keys):
+    for k in keys: src = (src or {}).get(k) if isinstance(src, dict) else None
+    return src or 0
+fresh, why = [], []
+if _n(sources, "draftmeta", "drafts", "m3") + _n(sources, "draftmeta", "drafts", "m12") >= 5000: fresh.append("DraftMeta")
+if _n(sources, "brawlytics", "games") >= 50000: fresh.append("Brawlytics")
+if NSC >= 200: fresh.append("Corestats")
+if AT and (sources.get("atlas", {}).get("to", "") > OLD_SRC.get("atlas", {}).get("to", "")): fresh.append("Brawl Atlas")
+try:
+    age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.strptime(OLD["generated"], "%Y-%m-%d %H:%M UTC")
+           .replace(tzinfo=datetime.timezone.utc)).total_seconds() / 86400
+except Exception:
+    age = 99
+if age < 5: why.append(f"letztes Update erst vor {age:.1f} Tagen")
+if not {"DraftMeta", "Brawlytics"} & set(fresh): why.append("weder DraftMeta noch Brawlytics liefern genug Spiele")
+if len(fresh) < 2: why.append("weniger als 2 Quellen mit neuen Daten")
+# Season-Reset: Masters-Stichprobe bricht ein -> alten Stand behalten
+old_m = _n(OLD_SRC, "draftmeta", "drafts", "m3") + _n(OLD_SRC, "draftmeta", "drafts", "m12")
+new_m = _n(sources, "draftmeta", "drafts", "m3") + _n(sources, "draftmeta", "drafts", "m12")
+old_b, new_b = _n(OLD_SRC, "brawlytics", "games"), _n(sources, "brawlytics", "games")
+if old_m and new_m < 0.4 * old_m and (not old_b or new_b < 0.5 * old_b):
+    why.append(f"Masters-Drafts eingebrochen ({new_m} statt {old_m}, z. B. Season-Reset)")
+log("Neue Daten:", ", ".join(fresh) or "keine")
+# Brawler in den Daten, die core.js (RAW) noch nicht kennt: von Hand ergänzen (Klasse, Range, Tags, Porträt)
+seen = set((BLY["all"] or {"rows": {}})["rows"]) | {n for d in DM["all"].values() if d for n in d["rows"]}
+unknown = sorted(n for n in seen if n not in NAMES)
+if unknown: log("NEUE BRAWLER (fehlen in RAW in core.js):", ", ".join(unknown))
+if why and not FORCE:
+    log("KEIN UPDATE:", "; ".join(why)); sys.exit(3)
+if why: log("FORCE=1, trotzdem schreiben:", "; ".join(why))
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
     f.write("// Automatisch erzeugt von scripts/update_data.py – nicht von Hand bearbeiten.\n")
@@ -374,6 +463,6 @@ IDX = os.path.join(ROOT, "index.html")
 idx = open(IDX, encoding="utf-8").read()
 # Changelog-Eintrag für das Daten-Update oben einfügen
 now = datetime.datetime.now(datetime.timezone.utc)
-idx = idx.replace("const CHANGELOG = [\n", "const CHANGELOG = [\n" + f' {{v:"{ver}", d:"{now:%d.%m.%Y}", t:"Daten aktualisiert", items:["Statistiken neu geladen (Stand {stats["generated"]})."]}},\n', 1)
+idx = idx.replace("const CHANGELOG = [\n", "const CHANGELOG = [\n" + f' {{v:"{ver}", d:"{now:%d.%m.%Y}", t:"Daten aktualisiert", items:["Statistiken neu geladen (Stand {stats["generated"]}). Neue Daten von: {", ".join(fresh)}."]}},\n', 1)
 open(IDX, "w", encoding="utf-8").write(idx)
 log(f"Fertig: {OUT} ({os.path.getsize(OUT) // 1024} KB) · {len(brawlers)} Brawler · {len(VS)} Matchups · {len(SYN)} Kombis")
