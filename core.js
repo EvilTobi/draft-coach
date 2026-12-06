@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612061404"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612061544"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -294,6 +294,9 @@ function teamHint(mine,en,map){
   if(eb.some(e=>e.name==="Mr. P")&&mb.some(b=>inL(MRP_PREY,b))) out.push("Mr. Ps Portal sofort zerstören, sonst fangen seine Träger eure Schüsse ab.");
   // Nutzer 29.11.: Amber gegen Assassinen mit dem Gadget Dancing Flames
   if(mb.some(b=>b.name==="Amber")&&ass.length) out.push(`Amber: Gadget Dancing Flames gegen ${ass.map(n).join(" und ")}.`);
+  // Nutzer 06.12.: Edgar abwartend spielen, Gadget Hardcore (Schild) gegen Verlangsamen, Brennen, Stun und Rückstoß
+  if(mb.some(b=>b.name==="Edgar")){ const cc=eb.filter(e=>EDGAR_CC.includes(e.name)||e.tags.includes("k"));
+    if(cc.length) out.push(`Edgar: abwartend spielen. Gadget Hardcore (Schild) gegen ${cc.map(n).join(" und ")}.`); }
   // Nutzer 28.11.: Sirius ist ohne Schatten schwach, mit Schatten kommen z. B. Colette und Chester kaum gegen ihn an
   if(mb.some(b=>b.name==="Sirius")) out.push("Sirius: erst Schatten sammeln, dann angreifen. Ohne Schatten nicht nach vorne gehen.");
   const mode={ko:"Knockout: nicht als Erster sterben. Mit Vorsprung zurückziehen und die Gegner kommen lassen.",
@@ -386,6 +389,8 @@ const ANTI_ASSASSIN = ["Shelly","Jacky","Darryl","Tara","Buster","Bull","Frank",
 // Brawler, die Tanks zuverlässig stoppen (hoher DPS, Slow/Freeze/Silence oder %-Schaden)
 const TANK_KILLERS = ["Griff","Pierce","Lou","Otis","Colette","Shelly","Bull","Spike","Colt","8-Bit","Bea","Maisie","R-T","Chester","Clancy","Vince","Ruby","Emz","Gale","Frank","Sirius"];
 const ANTI_TANK = ["Bea","Colt","Belle","Piper","Spike","Colette","Shelly","Griff","Maisie","8-Bit","Bull"];
+// Gegner, gegen die Edgar das Schild-Gadget Hardcore nimmt (Nutzer 06.12.): verlangsamen/brennen/vergiften + alle mit Stun/Rückstoß/Zug (Tag k)
+const EDGAR_CC = ["Amber","Crow","Squeak","Emz","Gale","Lou","Damian","Bull","Jacky","Sandy","Bea","Spike","Dynamike"];
 const BLIND = ["Gene","Sandy","Belle","Mandy","Gus","Amber","Bo","Cordelius","Kit","Charlie","Lumi","Bonnie","Crow","Wendy","Cosmo","Vince"]; // gute First Picks
 const LASTPICK = ["Mortis","Shelly","Colette","Kit","Buster","Jacky","Edgar","Darryl"]; // nur mit Info picken
 const DPS_OVR = {Stu:1.5,Ollie:1.5,Colt:3.5,Bull:3.5,Shelly:3.5,Colette:3,Spike:3,Vince:3.5,"R-T":3,Chester:3,"8-Bit":3,Rico:3,Lola:3,Clancy:3,Ruby:3,Pearl:3,Maisie:3,Bea:3,
