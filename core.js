@@ -77,7 +77,7 @@ Chuck|C|2|m|6
 Charlie|C|2|k|7
 Mico|A|1|m|6.5
 Kenji|A|1|m|8
-Moe|D|2|w|6.5
+Moe|D|2||6.5
 Clancy|D|2||7
 Berry|R|2|h|6.5
 Lily|A|1|m|7
@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612061544"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612061823"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -297,6 +297,15 @@ function teamHint(mine,en,map){
   // Nutzer 06.12.: Edgar abwartend spielen, Gadget Hardcore (Schild) gegen Verlangsamen, Brennen, Stun und Rückstoß
   if(mb.some(b=>b.name==="Edgar")){ const cc=eb.filter(e=>EDGAR_CC.includes(e.name)||e.tags.includes("k"));
     if(cc.length) out.push(`Edgar: abwartend spielen. Gadget Hardcore (Schild) gegen ${cc.map(n).join(" und ")}.`); }
+  // Nutzer 06.12.: Vince braucht Vision-Gear, wenn kein Wandbrecher in der Lobby ist (Büsche bleiben stehen; Moe zählt nicht)
+  if(mb.some(b=>b.name==="Vince")){
+    if(map.bush>=1&&![...mb,...eb].some(b=>b.tags.includes("w"))) out.push("Vince: Vision-Gear nehmen, kein Wandbrecher in der Lobby.");
+    // Super für die Assassine aufheben, beim Teammate bleiben, der sie am besten kontert
+    if(ass.length){ const a=ass.slice().sort((x,y)=>y.meta-x.meta)[0];
+      const g=mb.filter(b=>b.name!=="Vince").map(b=>[b,counter(b,a)]).sort((x,y)=>y[1]-x[1])[0];
+      const near=g&&g[1]>=.5&&!out.some(t=>t.includes("Vince")&&t.includes(`nah bei ${g[0].name}`)); // nicht doppelt zum Team-Hinweis
+      out.push(`Vince: Super für ${a.name} aufheben.${near?` In der Nähe von ${g[0].name} bleiben.`:""}`); }
+  }
   // Nutzer 28.11.: Sirius ist ohne Schatten schwach, mit Schatten kommen z. B. Colette und Chester kaum gegen ihn an
   if(mb.some(b=>b.name==="Sirius")) out.push("Sirius: erst Schatten sammeln, dann angreifen. Ohne Schatten nicht nach vorne gehen.");
   const mode={ko:"Knockout: nicht als Erster sterben. Mit Vorsprung zurückziehen und die Gegner kommen lassen.",

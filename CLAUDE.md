@@ -206,6 +206,9 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   Abends: `teamHint` Edgar „abwartend spielen, Gadget Hardcore (Schild) gegen …“ bei Gegnern in `EDGAR_CC` (verlangsamen/brennen/Gift)
   oder mit Tag k (Stun/Rückstoß/Zug). Falsche Positionen im Export kommen fast immer vom Tauschen mit Mates nach dem Draft
   (Nutzer) → beim Abgleich mit `ranked_log.py` zählt der Brawler, den der Nutzer laut Kampfprotokoll gespielt hat.
+  Später: `teamHint` Vince: Vision-Gear, wenn Map Büsche hat und keiner der 6 Tag w hat; Gegner-Assassine → „Super für X aufheben“
+  (+ „In der Nähe von Y bleiben“, bester Konter im Team ab 0,5, nicht doppelt zum „bleiben nah bei“-Hinweis).
+  Moe ohne Tag w (Nutzer: Wallbreak-Gadget spielt kaum jemand). Export-Spiele nach 15:45 nicht im Kampfprotokoll (wohl Haupt-Account, nicht abrufbar).
 - Daten-Update 03.12.: DraftMeta wieder ok (26.11.–03.12., 323.632 Masters+-Drafts), Brawlytics neu, Corestats 1.327 Scrims;
   Atlas noch Fenster bis 26.11. DraftMeta nennt Thunder Frogs nur „#16000111“ → Name über die Brawl-Stars-API (`dm_name`).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
