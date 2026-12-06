@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612062234"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612062252"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -604,7 +604,9 @@ function score(name,map,mates,enemies,slot,team){
   const mrpOut = b.name==="Mr. P" && nSnip>=2;
   // Last-Pick-Brawler (Edgar, Mortis …) an Pick 2/3, wenn das eigene Team den Last Pick hat: für später aufheben
   const ownLast = ORDER[5]===team && slot<5 && slot>0;
-  const saveLast = ownLast && inL(LASTPICK,b);
+  // Nutzer 06.12.: Colette ist in Heist kein reiner Last Pick (Pickrate ~50 %, auch früh stark)
+  const lpOnly = inL(LASTPICK,b) && !(b.name==="Colette"&&map.mode==="heist");
+  const saveLast = ownLast && lpOnly;
   enemies.forEach(en=>{const e=get(en);let c=counter(b,e);
     // Nutzer 29.11.: El Primo kontert Vince nur auf sehr engen Maps (Sneaky Fields) als Last Pick ohne gegnerischen Wallbreaker;
     // auf offenen Maps ist er machtlos und lädt nur Vinces Super auf
@@ -842,7 +844,7 @@ function score(name,map,mates,enemies,slot,team){
     const hard=(COUNTERED_BY[b.name]||[]).length; if(hard>=4){s-=.4;why.push(["-","viele harte Konter"])}
   }
   if(saveLast&&countered>=1){s-=5.5;why.unshift(["-","für Last Pick aufheben"])}
-  if(inL(LASTPICK,b)){ if(slot===5){s+=.6;why.push(["+","klassischer Last Pick"])} else if(plan.later>0){s-=1.2;why.push(["-","nur Last Pick"])} }
+  if(lpOnly){ if(slot===5){s+=.6;why.push(["+","klassischer Last Pick"])} else if(plan.later>0){s-=1.2;why.push(["-","nur Last Pick"])} }
   // Draft-Siegchance (Modell): wie stark verbessert der Pick die Gewinnwahrscheinlichkeit?
   let dp=null;
   if(MD&&MI[b.name]!=null){ dp=winProb(mates.concat([b.name]),enemies,map)-winProb(mates,enemies,map); s+=dp*40; }
