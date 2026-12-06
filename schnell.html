@@ -266,7 +266,13 @@ function renderSetup(){
   $("acct").innerHTML=BUF?`<span class="sub">Account</span>`+[["","Maxed"]].concat(Object.entries(BUF.accounts).map(([k,a])=>[k,a.label])).map(([k,l])=>`<button class="chip" data-acct="${k}" aria-pressed="${(ACCT||"")===k}">${esc(l)}</button>`).join(""):"";
 }
 const shortWhy=t=>t.replace("gefährlicher Last Pick","Last-Pick-Gefahr").replace("Map-Winrate","Map-WR"); // kurz für die Bann-Kacheln
+// Bann-Suche behält Fokus und Text, wenn die Bann-Zeile neu gezeichnet wird (Handy: Tastatur klappte sonst zu, Nutzer 06.12.)
 function renderBans(){
+  const a=document.activeElement, keep=a&&a.id==="bq"?{v:a.value,p:a.selectionStart}:null;
+  drawBans();
+  if(keep){const b=$("bq"); if(b){b.value=keep.v; b.focus({preventScroll:true}); try{b.setSelectionRange(keep.p,keep.p)}catch(e){} banResults(keep.v)}}
+}
+function drawBans(){
   const map=curMap(), {reserve,cands}=banPlan(map), picked=new Set(S.picks.filter(Boolean).map(n=>n.toLowerCase()));
   const B=$("bans"), cols=Math.max(2,Math.floor(((B.clientWidth||1200)-28+6)/191)); // 2 volle Reihen Bann-Vorschläge
   const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,cols*2); // nach dem ersten Pick nur noch die gebannten zeigen
@@ -375,7 +381,8 @@ function renderDone(){
     <label><span class="sub">Notiz (landet im Export der ausführlichen Ansicht)</span><textarea id="qnote" rows="3" maxlength="500" placeholder="z. B. Mortis kam zu leicht an unsere Sniper ran">${esc(h&&h.note||"")}</textarea></label>
     <button class="btn y" id="reset">Neuer Draft</button>`;
 }
-let RZ=0; addEventListener("resize",()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(!S.picks.some(Boolean)) renderBans()},150)});
+// Nur bei geänderter Breite neu zeichnen: die Handy-Tastatur ändert nur die Höhe (löste vorher ein Neuzeichnen aus, Tastatur klappte zu)
+let RZ=0, RW=innerWidth; addEventListener("resize",()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(innerWidth===RW) return; RW=innerWidth; if(!S.picks.some(Boolean)) renderBans()},150)});
 function render(){ renderSetup(); renderBans(); renderSlots(); recordDraft(); renderMain(); save() }
 function toast(t){const el=document.createElement("div");el.className="toast";el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
 function setPick(n){ const cs=curSlot(); if(cs<0) return; S.picks[cs]=n; SEARCH=""; MORE=false; render() }

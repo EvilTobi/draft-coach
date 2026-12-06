@@ -17,6 +17,7 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   hinterlegt (`own`), Gegner rot (`opp`); Vorschlags-Karten komplett anklickbar (`.sg[data-take]`, kein „Nehmen“-Knopf; „Alle Gründe“ klappt nur auf). Top 6 eigene Picks als 2-Spalten-Raster (`.sgrid`, Plätze 7–9 aufklappbar),
   Hauptbereich 1,65fr/1fr. Bann-Phase (vor Pick 1): `.bans.focus` gelber Kasten, Kopfzeile (offen lassen, gebannte, Suche),
   darunter genau 2 volle Reihen Vorschläge (`.bgrid`, Spaltenzahl aus der Breite, kein „optional“). Bann-Kacheln 52 px hoch, min. 185 px breit (`shortWhy` kürzt Gründe). Vorschau rechts flach, aber große Schrift (`#right .sg`; Nutzer: nicht kleiner machen).
+  Bann-Suche `#bq`: Neuzeichnen nur bei geänderter Breite (Handy-Tastatur ändert die Höhe), `renderBans` stellt Fokus/Text wieder her (Bug 06.12.).
   Beide Seiten: sobald das eigene Team komplett ist und der Gegner noch pickt, „So spielt ihr (vorläufig)“ mit `teamHint` (Nutzer 29.11.). Seitenrand beider Seiten 18 px (Nutzer: 5 px zu wenig, 16 px vorher), `.wrap` max. 1920 px.
   **Nutzer: beide Seiten müssen immer dieselben Daten und Regeln haben** → Regeln nur in `core.js`, Daten nur in `data/*.js`,
   keine eigene Bewertung in `schnell.html`/`index.html`; jedes Release bringt beide Seiten auf denselben Stand (gleiche `APP_VERSION`).
