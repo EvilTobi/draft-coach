@@ -208,6 +208,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   (Nutzer) → beim Abgleich mit `ranked_log.py` zählt der Brawler, den der Nutzer laut Kampfprotokoll gespielt hat.
   Später: `teamHint` Vince: Vision-Gear, wenn Map Büsche hat und keiner der 6 Tag w hat; Gegner-Assassine → „Super für X aufheben“
   (+ „In der Nähe von Y bleiben“, bester Konter im Team ab 0,5, nicht doppelt zum „bleiben nah bei“-Hinweis).
+  Nutzer 06.12. spät: 8-Bit in Heist (vor Gegner-Picks) −1,5, wenn Brock und Colette beide frei („Brock, Colette frei“; Colette lädt Super an seinen HP),
+  +1,5, wenn beide gebannt/im eigenen Team (Daten: 8-Bit +2,7 % vs Brock, Colette neutral → nur leicht).
   Moe ohne Tag w (Nutzer: Wallbreak-Gadget spielt kaum jemand). Export-Spiele nach 15:45 nicht im Kampfprotokoll (wohl Haupt-Account, nicht abrufbar).
 - Daten-Update 03.12.: DraftMeta wieder ok (26.11.–03.12., 323.632 Masters+-Drafts), Brawlytics neu, Corestats 1.327 Scrims;
   Atlas noch Fenster bis 26.11. DraftMeta nennt Thunder Frogs nur „#16000111“ → Name über die Brawl-Stars-API (`dm_name`).

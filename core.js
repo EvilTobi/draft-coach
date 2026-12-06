@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612061823"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612062234"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -746,6 +746,12 @@ function score(name,map,mates,enemies,slot,team){
     if(slot!==5){ s-=10; why.unshift(["-","nur als Last Pick"]) } else if(bc.length){ s-=10; why.unshift(["-",`Konter: ${bc.map(e=>e.name).join(", ")}`]) } }
   // Darryl an Pick 4/5 vor dem Gegner-Last-Pick, Colette noch frei: sie zerlegt ihn
   if(b.name==="Darryl"&&(slot===3||slot===4)&&plan.later>0&&!used().has("colette")){ s-=3; why.unshift(["-","Colette frei"]) }
+  // Nutzer 06.12.: 8-Bit in Heist leicht abwerten, wenn Brock und Colette noch offen sind (Colette lädt ihre Super an seinen HP,
+  // Brock hat mehr Reichweite); leicht aufwerten, wenn beide weg sind (gebannt oder im eigenen Team)
+  if(b.name==="8-Bit"&&map.mode==="heist"&&plan.later>0){
+    const en=enemies.map(e=>e.toLowerCase()), gone=n=>used().has(n)&&!en.includes(n);
+    if(!used().has("brock")&&!used().has("colette")){ s-=1.5; why.push(["-","Brock, Colette frei"]) }
+    else if(gone("brock")&&gone("colette")){ s+=1.5; why.push(["+","Brock, Colette weg"]) } }
   // Nita nur auf Maps mit vielen Büschen gut oder als Tank-Konter
   if(b.name==="Nita"&&map.bush<2&&!enB.some(e=>e.cls==="T")){ s-=2; why.push(["-","zu wenig Büsche"]) }
   // Gigi lädt ihre Super an Brawlern mit vielen Projektilen auf (inkl. Amber; Griff nicht, Daten: Griff +3,9 % gegen Gigi)
