@@ -18,6 +18,7 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   Hauptbereich 1,65fr/1fr. Bann-Phase (vor Pick 1): `.bans.focus` gelber Kasten, Kopfzeile (offen lassen, gebannte, Suche),
   darunter genau 2 volle Reihen Vorschläge (`.bgrid`, Spaltenzahl aus der Breite, kein „optional“). Bann-Kacheln 52 px hoch, min. 185 px breit (`shortWhy` kürzt Gründe). Vorschau rechts flach, aber große Schrift (`#right .sg`; Nutzer: nicht kleiner machen).
   Bann-Suche `#bq`: Neuzeichnen nur bei geänderter Breite (Handy-Tastatur ändert die Höhe), `renderBans` stellt Fokus/Text wieder her (Bug 06.12.).
+  Handy (≤ 520 px): Bann-Raster 2 Spalten × 3 Reihen (Nutzer 06.12.), sonst 2 Reihen.
   Beide Seiten: sobald das eigene Team komplett ist und der Gegner noch pickt, „So spielt ihr (vorläufig)“ mit `teamHint` (Nutzer 29.11.). Seitenrand beider Seiten 18 px (Nutzer: 5 px zu wenig, 16 px vorher), `.wrap` max. 1920 px.
   **Nutzer: beide Seiten müssen immer dieselben Daten und Regeln haben** → Regeln nur in `core.js`, Daten nur in `data/*.js`,
   keine eigene Bewertung in `schnell.html`/`index.html`; jedes Release bringt beide Seiten auf denselben Stand (gleiche `APP_VERSION`).
@@ -199,7 +200,7 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   `BAN_BONUS` Flaring Phoenix Brock +4 („stärkster Pick hier“, 55 % bei 58 % Pickrate). Chuck als eigener Pick −1,5 („kein Favorit“).
   Geprüft, nicht geändert: Dynamike als Last Pick gegen Berry/Doug (Daten: Lou kontert alle drei mit echten Daten, Vince 2/3;
   Dynamike nur Berry +9,9 %, Doug nur Modell, Legendary-Map-Winrate 41 %). Chuck-Super-Setups für Hot Zone: Nutzer später.
-- Auswertung 06.12.: Surge in Heist −2 („Super-Stufen schwer“, Hot Potato/Kaboom Canyon −1; Legendary überall < 50 %).
+- Auswertung 06.12.: Surge in Heist −2 („Upgrade schwer“, Hot Potato/Kaboom Canyon −1; Legendary überall < 50 %).
   „Neuer Draft“ setzt auf beiden Seiten `S.pos=null`, Positions-Kasten blinkt (`.need`), weil der Nutzer 2× die alte Position stehen ließ.
   Geprüft, nicht geändert: Brock Bridge Too Far (Star Player, aber Daten 44 %/46 %).
 - Daten-Update 03.12.: DraftMeta wieder ok (26.11.–03.12., 323.632 Masters+-Drafts), Brawlytics neu, Corestats 1.327 Scrims;

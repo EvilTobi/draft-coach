@@ -192,6 +192,8 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px
 }
 @media (max-width:520px){
   .sgrid{grid-template-columns:1fr}
+  .bgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,52px);height:168px}
+  .bgrid .bchip{font-size:16px}.bgrid .bchip small{font-size:13px}
   .maps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .slot img,.slot .ini{width:36px;height:36px}
   .slot .b{font-size:15px}.slot .n{font-size:11px}
@@ -274,8 +276,9 @@ function renderBans(){
 }
 function drawBans(){
   const map=curMap(), {reserve,cands}=banPlan(map), picked=new Set(S.picks.filter(Boolean).map(n=>n.toLowerCase()));
-  const B=$("bans"), cols=Math.max(2,Math.floor(((B.clientWidth||1200)-28+6)/191)); // 2 volle Reihen Bann-Vorschläge
-  const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,cols*2); // nach dem ersten Pick nur noch die gebannten zeigen
+  const phone=innerWidth<=520; // Handy: 2 Spalten × 3 Reihen (Nutzer 06.12.: Eintippen dauert sonst zu lange)
+  const B=$("bans"), cols=phone?2:Math.max(2,Math.floor(((B.clientWidth||1200)-28+6)/191)), rows=phone?3:2; // volle Reihen Bann-Vorschläge
+  const started=S.picks.some(Boolean), top=started?[]:cands.slice(0,cols*rows); // nach dem ersten Pick nur noch die gebannten zeigen
   if(!S.bans.length&&!S.picks.some(Boolean)) S.liveBans=cands.slice(0,5).map(c=>c.n);
   const on=n=>S.bans.some(b=>b.toLowerCase()===n.toLowerCase());
   const extra=S.bans.filter(b=>!top.some(c=>c.n.toLowerCase()===b.toLowerCase()));
