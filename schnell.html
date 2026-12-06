@@ -267,7 +267,11 @@ function renderSetup(){
   $("rank").innerHTML=ST.leg?`<span class="sub">Rang</span>`+[["leg","Legendary"],["mp","Masters+"]].map(([k,l])=>`<button class="chip" data-rank="${k}" aria-pressed="${RANK===k}">${l}</button>`).join(""):"";
   $("acct").innerHTML=BUF?`<span class="sub">Account</span>`+[["","Maxed"]].concat(Object.entries(BUF.accounts).map(([k,a])=>[k,a.label])).map(([k,l])=>`<button class="chip" data-acct="${k}" aria-pressed="${(ACCT||"")===k}">${esc(l)}</button>`).join(""):"";
 }
-const shortWhy=t=>t.replace("gefährlicher Last Pick","Last-Pick-Gefahr").replace("Map-Winrate","Map-WR"); // kurz für die Bann-Kacheln
+// kurz für die Bann-Kacheln; am Handy (≤ 520 px) noch kürzer, damit nichts abgeschnitten wird (Nutzer 06.12.)
+const shortWhy=t=>innerWidth>520?t.replace("gefährlicher Last Pick","Last-Pick-Gefahr").replace("Map-Winrate","Map-WR"):
+  t.replace("gefährlicher Last Pick","Last Pick").replace(/Map-Winrate (\d+)[,.]\d+ ?%/,"Map-WR $1 %").replace(/Banrate (\d+) ?%/,"Banrate $1 %")
+   .replace(/^stark in .*/,"stark im Modus").replace("starker First Pick","First Pick").replace("höchste Winrate hier","beste Winrate")
+   .replace("stärkster Pick hier","stärkster Pick").replace("Map-Aufbau passt","Map passt");
 // Bann-Suche behält Fokus und Text, wenn die Bann-Zeile neu gezeichnet wird (Handy: Tastatur klappte sonst zu, Nutzer 06.12.)
 function renderBans(){
   const a=document.activeElement, keep=a&&a.id==="bq"?{v:a.value,p:a.selectionStart}:null;
