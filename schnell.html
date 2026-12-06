@@ -401,7 +401,7 @@ document.addEventListener("click",e=>{
   if(d.clear!=null){S.picks[+d.clear]=null;render();return}
   if(t.id==="more"){MORE=!MORE;renderMain();return}
   if(d.res){HIST=store.get("hist",[]);const h=HIST.find(x=>x.id===S.did); if(h){h.res=h.res===d.res?null:d.res;store.set("hist",HIST);renderDone()} return}
-  if(t.id==="reset"||d.reset){S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;SEARCH="";MORE=false;MAPOPEN=true;render();scrollTo({top:0});return}
+  if(t.id==="reset"||d.reset){S.pos=null;S.bans=[];S.picks=[null,null,null,null,null,null];S.did=newId();S.live=null;S.liveBans=null;SEARCH="";MORE=false;MAPOPEN=true;render();scrollTo({top:0});return}
 });
 document.addEventListener("keydown",e=>{
   const c=e.target.closest&&e.target.closest(".sg[data-take]"); if(c&&e.target===c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setPick(c.dataset.take)}

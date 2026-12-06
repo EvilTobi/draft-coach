@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612061258"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612061302"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
@@ -463,6 +463,8 @@ function mapFit(b,map,enemy){ // enemy: Bewertung als Gegner-Pick (Banns, Gegner
   if(hs&&dps(b)>=3&&r&&r.n>=40&&r.wr>=.5){ s+=1; why.push(["+","viel Schaden"]) }
   // Nutzer 29.11.: Mr. P macht in Hot Zone zu wenig Schaden
   if(b.name==="Mr. P"&&map.mode==="hz"){ s-=1; why.push(["-","Zu wenig dps"]) }
+  // Nutzer 06.12.: Surge kommt in Heist schwer auf Stufe 3 (Legendary auf allen Heist-Maps < 50 %); Hot Potato/Kaboom Canyon nur halb
+  if(b.name==="Surge"&&map.mode==="heist"){ s-=["Hot Potato","Kaboom Canyon"].includes(map.name)?1:2; why.push(["-","Super-Stufen schwer"]) }
   // Nutzer: Brawler, die auf der Map kaum jemand spielt (Chuck auf Triple Dribble, R-T in Brawl Ball), nicht vorschlagen
   // Rang Legendary: Gegner picken dort, was in Legendary oft gespielt wird (höhere Pickrate zählt);
   // eigener Pick: halber Abzug, wenn der Brawler in Legendary oft gespielt wird UND dort gewinnt (z. B. Bo auf Gem Fort)
