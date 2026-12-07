@@ -212,6 +212,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   +1,5, wenn beide gebannt/im eigenen Team (Daten: 8-Bit +2,7 % vs Brock, Colette neutral → nur leicht).
   Colette in Heist kein reiner Last Pick (`lpOnly`: kein „nur Last Pick“ −1,2, kein `saveLast`; Pickrate ~50 %, Winrate 50–56 %). Bann-Logik unverändert.
   Moe ohne Tag w (Nutzer: Wallbreak-Gadget spielt kaum jemand). Export-Spiele nach 15:45 nicht im Kampfprotokoll (wohl Haupt-Account, nicht abrufbar).
+- Daten-Update 07.12. (Nutzer: erzwungen mit `FORCE=1`, Gate hätte wegen 3,4 Tagen abgelehnt): DraftMeta 30.11.–07.12. (523.824 Masters+-Drafts,
+  Legendary 6,95 Mio.), Brawlytics 300.394 Spiele, Corestats 1.348 Scrims, Atlas-Fenster bis 03.12. Thunder Frogs 45.601 Spiele, 51,3 %.
 - Daten-Update 03.12.: DraftMeta wieder ok (26.11.–03.12., 323.632 Masters+-Drafts), Brawlytics neu, Corestats 1.327 Scrims;
   Atlas noch Fenster bis 26.11. DraftMeta nennt Thunder Frogs nur „#16000111“ → Name über die Brawl-Stars-API (`dm_name`).
 - Daten-Update 29.11.: DraftMeta lieferte 502-Fehler → `DM_SKIP=1` (nur Brawler-IDs; fehlen die, holt das Skript sie aus der
