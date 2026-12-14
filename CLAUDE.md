@@ -212,6 +212,10 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   +1,5, wenn beide gebannt/im eigenen Team (Daten: 8-Bit +2,7 % vs Brock, Colette neutral → nur leicht).
   Colette in Heist kein reiner Last Pick (`lpOnly`: kein „nur Last Pick“ −1,2, kein `saveLast`; Pickrate ~50 %, Winrate 50–56 %). Bann-Logik unverändert.
   Moe ohne Tag w (Nutzer: Wallbreak-Gadget spielt kaum jemand). Export-Spiele nach 15:45 nicht im Kampfprotokoll (wohl Haupt-Account, nicht abrufbar).
+- Daten-Update 14.12.: DraftMeta 07.12.–14.12. (877.974 Masters+-Drafts, Pro-Rang jetzt 640, Legendary 7,57 Mio.), Corestats 1.668 Scrims,
+  Atlas bis 10.12.; Brawlytics 503 (nicht erreichbar) → ohne Brawlytics. Fix in `group_stats`: Pro-Scrims mischen sich mit dem
+  geschrumpften Ranked-Wert mit Gewicht n + 150 (vorher bestimmten z. B. 5 Scrims ohne Ranked-Pro-Daten den Pro-Wert allein: Trunk 33 %).
+  Achtung `DRAFT_CACHE`: immer einen NEUEN leeren Ordner nehmen, sonst kommen alte Downloads (Atlas, Brawlytics, BrawlLab) zurück.
 - Daten-Update 07.12. (Nutzer: erzwungen mit `FORCE=1`, Gate hätte wegen 3,4 Tagen abgelehnt): DraftMeta 30.11.–07.12. (523.824 Masters+-Drafts,
   Legendary 6,95 Mio.), Brawlytics 300.394 Spiele, Corestats 1.348 Scrims, Atlas-Fenster bis 03.12. Thunder Frogs 45.601 Spiele, 51,3 %.
 - Daten-Update 03.12.: DraftMeta wieder ok (26.11.–03.12., 323.632 Masters+-Drafts), Brawlytics neu, Corestats 1.327 Scrims;
