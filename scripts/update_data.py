@@ -363,8 +363,10 @@ def group_stats(rows_by_group, scrim=None, nsc=0):
         br = r["br"] if r["br"] is not None else pri_br
         if g == "pro" and scrim and nsc:  # Pro = Ranked-Pro-Rang und Pro-Scrims, nach Stichprobe gemischt
             p, w, b = scrim; sw = smw(w, p)
-            npro = r["n"] or 0
-            wr = (wr * npro + sw * p) / (npro + p) if npro + p else wr
+            # geschrumpfter Ranked-Wert zählt mit seinen Spielen + Schrumpf-Gewicht (150), damit wenige Scrims
+            # ohne Ranked-Pro-Daten nicht allein den Pro-Wert bestimmen (z. B. 5 Scrims, 0 Siege -> 33 %)
+            npro = (r["n"] or 0) + 150
+            wr = (wr * npro + sw * p) / (npro + p)
             pr = (pr + p / nsc) / 2       # Anteil der Scrim-Spiele, in denen er gepickt wurde
             br = (br + b / nsc) / 2
         out[g] = (wr, pr, br, r["n"])
