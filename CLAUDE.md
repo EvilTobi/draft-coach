@@ -48,12 +48,12 @@ Draft-Hilfe für Brawl Stars Ranked (Deutsch). Statische PWA, live unter https:/
   Gründe-Texte kurz halten (≤ 3 Wörter + Namen), Nutzer liest im Draft schnell.
 - `manifest.webmanifest`, `icons/`, `maps/*.webp` (Map-Bilder aus dem Fandom-Wiki).
 
-## Ranked-Kontext (Stand 19.11.2026, Season 51)
+## Ranked-Kontext (Stand 19.12.2026, Season 52, Map-Pool wie Season 51)
 - Map-Pool: Gem Grab (Hard Rock Mine, Gem Fort, Undermine, Double Swoosh), Brawl Ball (Center Stage, Pinball Dreams,
   Sneaky Fields, Triple Dribble), Heist (Safe Zone, Hot Potato, Kaboom Canyon, Bridge Too Far), Hot Zone (Dueling Beetles,
   Open Business, Parallel Plays, Ring of Fire), Knockout (Belle's Rock, Flaring Phoenix, New Horizons, Out in the Open),
   Bounty (Shooting Star, Hideout, Layer Cake, Dry Season). Quelle: brawlstars.fandom.com/wiki/Ranked.
-- Trial-Brawler: Frank, Mico, Spike, Bonnie, Max, Amber. Seasons starten am 3. Donnerstag im Monat.
+- Trial-Brawler Season 52 (ab 17.12.2026): Edgar, Pam, Janet, Clancy, Sandy, Draco (Season 51: Frank, Mico, Spike, Bonnie, Max, Amber). Seasons starten am 3. Donnerstag im Monat.
 - Draft-Reihenfolge 1-2-2-1: Team A pickt 1, 4, 5; Team B 2, 3, 6. Ab Diamond bannt jeder Spieler 1 (nur eigene Team-Bans sichtbar).
 - Rey, Ruby, Thunder Frogs ausgeblendet (`NOT_YET_RANKED`), erscheinen automatisch, sobald sie in Pro-Scrims vorkommen.
 
@@ -212,6 +212,8 @@ Rang-Gewichtung: **Pro 40 %, Masters III 35 %, Masters I+II 25 %**, kleine Stich
   +1,5, wenn beide gebannt/im eigenen Team (Daten: 8-Bit +2,7 % vs Brock, Colette neutral → nur leicht).
   Colette in Heist kein reiner Last Pick (`lpOnly`: kein „nur Last Pick“ −1,2, kein `saveLast`; Pickrate ~50 %, Winrate 50–56 %). Bann-Logik unverändert.
   Moe ohne Tag w (Nutzer: Wallbreak-Gadget spielt kaum jemand). Export-Spiele nach 15:45 nicht im Kampfprotokoll (wohl Haupt-Account, nicht abrufbar).
+- Daten-Update 19.12. (von Hand ausgelöst): Season 52 seit 17.12. → DraftMeta 12.–19.12. mischt alte und neue Season (547.290 Masters+-Drafts,
+  Legendary 5,15 Mio.), Atlas schon Season 57 (17.–18.12., 1,28 Mio. Spiele), Corestats 1.871 Scrims, Brawlytics weiter 503. Trial-Brawler aktualisiert.
 - Daten-Update 14.12.: DraftMeta 07.12.–14.12. (877.974 Masters+-Drafts, Pro-Rang jetzt 640, Legendary 7,57 Mio.), Corestats 1.668 Scrims,
   Atlas bis 10.12.; Brawlytics 503 (nicht erreichbar) → ohne Brawlytics. Fix in `group_stats`: Pro-Scrims mischen sich mit dem
   geschrumpften Ranked-Wert mit Gewicht n + 150 (vorher bestimmten z. B. 5 Scrims ohne Ranked-Pro-Daten den Pro-Wert allein: Trunk 33 %).

@@ -147,7 +147,7 @@ const DEFAULT_MAPS = [
  ["Layer Cake","bounty",1,2,0,"Grom,Tick,Sprout,Mandy,Gene"],
  ["Dry Season","bounty",1,1,1,"Belle,Gene,Vince,Leon,Kenji,Sandy"],
 ].map(([name,mode,open,walls,bush,p])=>({name,mode,open,walls,bush,picks:p.split(","),img:"maps/"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".webp"}));
-const TRIAL = ["Frank","Mico","Spike","Bonnie","Max","Amber"]; // Ranked Season 51: für alle maxed spielbar
+const TRIAL = ["Edgar","Pam","Janet","Clancy","Sandy","Draco"]; // Ranked Season 52 (ab 17.12.2026): für alle maxed spielbar
 
 const MODE_FIT = {
  gem:{T:0,A:0,D:.5,M:.5,R:.5,C:1.5,S:1.5},
@@ -184,7 +184,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612140433"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612191621"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";

@@ -1,6 +1,6 @@
 # Ranked Draft Coach – Nachbau-Anleitung (für jede KI)
 
-Stand: 18.12.2026 · App-Version 202612140433 · Live: https://eviltobi.github.io/draft-coach/
+Stand: 19.12.2026 · App-Version 202612191621 · Live: https://eviltobi.github.io/draft-coach/
 Quellcode komplett: https://github.com/EvilTobi/draft-coach (Code → Download ZIP)
 
 > **So nutzt du dieses Dokument mit einer anderen KI**
@@ -55,7 +55,7 @@ Große Schrift (aus Entfernung lesbar: Fließtext 17 px, Gründe ≥ 14 px, nich
 - **Draft-Reihenfolge 1-2-2-1**: Team A pickt an Position 1, 4, 5; Team B an 2, 3, 6 (`ORDER = ["A","B","B","A","A","B"]`).
   Position 1 = First Pick, Position 6 = Last Pick.
 - Vor den Picks bannt ab Diamond jeder Spieler 1 Brawler. Man sieht nur die Bans des eigenen Teams.
-- Trial-Brawler (für alle spielbar, maxed): Frank, Mico, Spike, Bonnie, Max, Amber (ändert sich je Season).
+- Trial-Brawler (für alle spielbar, maxed), Season 52: Edgar, Pam, Janet, Clancy, Sandy, Draco (ändert sich je Season).
 - Seasons starten am 3. Donnerstag im Monat, Balance-Änderungen meist donnerstags.
 - Neue Brawler (Liste `NOT_YET_RANKED`) bleiben ausgeblendet, bis sie ≥ 100 Spiele in den Ranked-Daten oder
   Pro-Scrims haben.
@@ -393,7 +393,7 @@ const DEFAULT_MAPS = [
  ["Layer Cake","bounty",1,2,0,"Grom,Tick,Sprout,Mandy,Gene"],
  ["Dry Season","bounty",1,1,1,"Belle,Gene,Vince,Leon,Kenji,Sandy"],
 ].map(([name,mode,open,walls,bush,p])=>({name,mode,open,walls,bush,picks:p.split(","),img:"maps/"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".webp"}));
-const TRIAL = ["Frank","Mico","Spike","Bonnie","Max","Amber"]; // Ranked Season 51: für alle maxed spielbar
+const TRIAL = ["Edgar","Pam","Janet","Clancy","Sandy","Draco"]; // Ranked Season 52 (ab 17.12.2026): für alle maxed spielbar
 
 const MODE_FIT = {
  gem:{T:0,A:0,D:.5,M:.5,R:.5,C:1.5,S:1.5},
@@ -430,7 +430,7 @@ const histSig = h => JSON.stringify([h.res||"",h.note||"",h.picks,h.bans]);
 
 // ---------- Daten (data/stats.js, erzeugt von scripts/update_data.py) ----------
 // Rang-Gewichtung: Pro 40 %, Masters III 35 %, Masters I+II 25 %. Quellen: DraftMeta, Brawl Atlas, Corestats, BrawlLab, BrawlPick
-const APP_VERSION = "202612140433"; // = VERSION in sw.js (ohne "draft-coach-")
+const APP_VERSION = "202612191621"; // = VERSION in sw.js (ohne "draft-coach-")
 const ST = window.STATS || {brawlers:{},maps:{},vs:{},syn:{},model:null,sources:{},weights:{pro:.4,m3:.35,m12:.25}};
 const pct=x=>Math.round(x*100)+"%";
 const pct1=x=>(x*100).toFixed(1).replace(".",",")+"%";
